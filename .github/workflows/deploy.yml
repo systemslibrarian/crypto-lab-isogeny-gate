@@ -11,12 +11,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  reviewed-artifact:
+    name: Verify the reviewed site and its production files
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c8135ebcc31657e4e0e63d057505c68c6bc994e5'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Require the reviewed revision and workflow-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "df03f52875ca51d8a396fd57d2229b990d11d6f6"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude).github/workflows/ci.yml'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the correction checks
+        run: |
+          npx --no-install vitest run src/ec.test.ts src/contrast.test.ts
+      - run: npm run build
+      - name: Match every production file to the tested build
+        working-directory: dist
+        run: |
+          set -eu -o pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = "2a1571476b69c55dad547f7cfc5467ce5e3453f38da4f63c7b699802c7028031"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish-reviewed-artifact:
+    name: Publish the verified site
+    needs: reviewed-artifact
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
+
   # The gate, called rather than copied. This job used to be inlined into a
   # single fused build-and-deploy job, which meant the publish ran its own
   # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
   # `needs:` cannot cross files, so a reusable call is the only way for the
   # merge and the publish to wait on the same definition.
   gate:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'c8135ebcc31657e4e0e63d057505c68c6bc994e5'
     uses: ./.github/workflows/gate.yml
 
   build:

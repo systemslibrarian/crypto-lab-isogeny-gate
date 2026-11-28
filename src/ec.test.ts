@@ -36,6 +36,17 @@ describe('finite field', () => {
   });
 });
 
+describe('randomPoint', () => {
+  it('returns the same root for draws in the same x-coordinate bucket', () => {
+    // At x = 0, y² = 1 has roots 1 and 6 over GF(7).
+    expect(allPoints(E7).filter(point => point?.x === 0n)).toHaveLength(2);
+    const first = randomPoint(E7, () => 0);
+    expect(first.x).toBe(0n);
+    expect(isOnCurve(first, E7)).toBe(true);
+    expect(randomPoint(E7, () => 0.1)).toEqual(first);
+  });
+});
+
 describe('group law', () => {
   it('every affine point lies on the curve', () => {
     for (const P of allPoints(E7)) expect(isOnCurve(P, E7)).toBe(true);

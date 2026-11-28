@@ -204,7 +204,8 @@ export function allPoints(curve: Curve): ECPoint[] {
 }
 
 /**
- * A uniformly-random affine point on the curve, found by rejection sampling.
+ * Try uniform x-coordinates until one lifts to the curve. sqrtMod chooses one
+ * root for each accepted x, so opposite points need not occur equally often.
  * `rand` returns a float in [0, 1); defaults to Math.random. Throws if no point
  * is found within the attempt budget (effectively never for these curves).
  */

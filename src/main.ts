@@ -130,19 +130,18 @@ app.innerHTML = `
         graph: vertices are curves up to
         <button type="button" class="gloss" data-term="j-invariant">isomorphism</button>
         (each drawn with its <span class="m">j</span>-invariant), edges are
-        ℓ-isogenies. The real thing is an
+        ℓ-isogenies. Some families of isogeny graphs have
         <button type="button" class="gloss" data-term="expander">expander</button>
-        — short random walks mix rapidly — and finding the path between two given
-        vertices is the hard problem isogeny cryptography rests on.
+        properties. This exhibit shows the curves reached by two chosen moves
+        and does not measure how quickly a random walk mixes.
       </p>
       <p>
         <strong>Build a walk yourself.</strong> Each button below takes one real
         ℓ-isogeny step <em>from the curve you are standing on</em>, and moves you
         one edge. Your
         <button type="button" class="gloss" data-term="exponent-vector">exponent
-        vector</button> — how many of each colour step you took — <em>is</em> a
-        CSIDH secret. That is the whole idea of the next exhibit: a secret is just a
-        walk.
+        vector</button> counts the steps of each colour. The next exhibit uses
+        two nonnegative exponents as its toy secret.
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-graph" width="640" height="520"
@@ -208,9 +207,9 @@ app.innerHTML = `
           which is what makes the key space in exhibit 4 a flat grid.
         </li>
         <li>
-          Edges are drawn undirected. The rational ℓ-isogeny has a direction; its
-          inverse is the ℓ-isogeny of the opposite class, which is drawn as the
-          same line.
+          The canvas draws lines without arrowheads. The degree-5 and degree-7
+          buttons each follow their positive direction. A line back to the
+          previous curve does not give the button a reverse move.
         </li>
       </ul>
       <div id="graph-model" class="output" aria-live="polite"></div>
@@ -471,7 +470,7 @@ const GLOSSARY: Record<string, string> = {
   'preserved':
     'preserved addition: because φ is a homomorphism, adding first then mapping equals mapping first then adding. The animation shows P + Q on E₀ landing on φ(P) + φ(Q) on E′.',
   'expander':
-    'expander graph: a graph where short random walks reach anywhere quickly and mix uniformly — so from an endpoint you cannot tell how many steps someone took or which way they went.',
+    'An expander graph has many connections leaving each small set of vertices. For a suitable random walk, this helps the endpoint distribution approach equilibrium. The distribution after a few steps can still depend on the starting vertex.',
   'exponent-vector':
     'exponent vector: how many steps of each colour (ℓ) you took, e.g. [3, 2] = three 5-isogenies then two 7-isogenies. In CSIDH this vector IS the secret key.',
   'group-action':

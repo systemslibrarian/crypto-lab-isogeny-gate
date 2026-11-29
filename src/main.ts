@@ -55,9 +55,8 @@ app.innerHTML = `
       <h1 class="cl-hero-title">Isogeny Gate</h1>
       <p class="cl-hero-sub">CSIDH · isogeny key exchange · GF(${PARAMS.p})</p>
       <p class="cl-hero-desc">
-        Compute a real toy CSIDH commutative group-action key exchange, walk the
-        supersingular isogeny graph it lives on, and brute-force the toy secret to
-        watch the scheme break.
+        Explore a restricted CSIDH-style group action and see how two walks
+        reach the same curve class on a custom supersingular graph.
       </p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
@@ -79,10 +78,8 @@ app.innerHTML = `
         together like numbers — the additions form a group. An
         <strong>isogeny</strong> is a controlled way to hop from one such curve to
         a related one that keeps the addition working. Stringing hops together is a
-        <strong>walk</strong>. The whole security idea: after someone walks, you
-        can see <em>where</em> they landed but not <em>how they got there</em> — and
-        that one-way walk is enough to build a shared secret two strangers can agree
-        on. The five exhibits below build that up, then show how a cousin scheme
+        <strong>walk</strong>. In this exchange, two private walks lead both parties to the same curve class.
+        This classroom graph is deliberately small enough to explore exhaustively. The five exhibits below build that up, then show how a cousin scheme
         (SIDH) leaked just enough extra information to be broken. Every number is
         computed live in your browser with exact arithmetic over
         <span class="m">GF(${PARAMS.p})</span>; nothing is faked.
@@ -181,8 +178,7 @@ app.innerHTML = `
       <ul class="model-note">
         <li>
           It draws exactly the curves reachable from <span class="m">E₀</span> by
-          ℓ ∈ {${ELL_A}, ${ELL_B}} isogenies — the orbit the CSIDH action moves
-          in — and nothing else. <span class="m">GF(${PARAMS.p})</span> has 36
+          forward ℓ ∈ {${ELL_A}, ${ELL_B}} steps in this custom teaching orbit. <span class="m">GF(${PARAMS.p})</span> has 36
           supersingular curves up to isomorphism, carrying 18 distinct
           <span class="m">j</span>-invariants; the ones not drawn are not
           reachable from <span class="m">E₀</span> by any of ℓ ∈ {3, ${ELL_A}, ${ELL_B}}.
@@ -216,7 +212,7 @@ app.innerHTML = `
     </section>
 
     <section id="exhibit-3" aria-labelledby="h1-3">
-      <h2 id="h1-3">3 · CSIDH key exchange</h2>
+      <h2 id="h1-3">3 · CSIDH-style toy agreement</h2>
       <p>
         Alice and Bob each pick a secret vector of exponents and walk the graph
         from the base curve. They publish where they land; then each walks their
@@ -224,10 +220,10 @@ app.innerHTML = `
         <button type="button" class="gloss" data-term="group-action">class-group
         action</button>
         <button type="button" class="gloss" data-term="commutes"><strong>commutes</strong></button>,
-        they arrive at the very same curve — the shared secret. That is not an
-        article of faith here: exhibit 2 walks it both ways round for every
-        exponent vector in the key space and reports the tally. This is the genuine
-        CSIDH construction, a present-day survivor of the isogeny world.
+        their endpoints are isomorphic over <span class="m">GF(${PARAMS.p})</span>.
+        Exhibit 2 checks both orders for every vector in this toy grid. The reference
+        CSIDH action uses signed exponents and Montgomery curve representatives. This
+        model uses custom parameters, one direction per degree and a 0–7 teaching grid.
       </p>
       <p>
         Watch it happen <em>on the same graph as exhibit 2</em>:
@@ -238,12 +234,14 @@ app.innerHTML = `
         (dashed) from the other's endpoint. The two dashed paths close into one
         vertex — the
         <span class="swatch-inline" style="background:var(--c-shared)"></span>
-        <strong>shared secret</strong>. That closing diamond <em>is</em>
-        commutativity.
+        <strong>shared curve class</strong>. Equal <span class="m">j</span>-invariants alone
+        would not establish agreement over this field. The output shows the vertex and its
+        <span class="m">j</span>-invariant. This model generates its own public curves and
+        omits external public-key validation, authentication and key derivation.
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-kex" width="640" height="520"
-          role="img" aria-label="Alice's and Bob's key-exchange walks animated on the isogeny graph, converging on a single shared-secret vertex"></canvas>
+          role="img" aria-label="Alice's and Bob's key-exchange walks animated on the isogeny graph, converging on a single shared curve-class vertex"></canvas>
       </div>
       <p class="legend" id="kex-legend"></p>
       <fieldset class="secret-picker">
@@ -1212,7 +1210,7 @@ function fmtSecret(s: Secret): string {
 document.getElementById('kex-legend')!.innerHTML = `
   <span class="swatch" style="background:var(--c-alice)"></span> Alice's walk
   &nbsp;&nbsp;<span class="swatch" style="background:var(--c-bob)"></span> Bob's walk
-  &nbsp;&nbsp;<span class="swatch" style="background:var(--c-shared)"></span> shared secret (dashed = re-walk from the other's curve)
+  &nbsp;&nbsp;<span class="swatch" style="background:var(--c-shared)"></span> shared curve class (dashed = re-walk from the other's curve)
 `;
 
 // The node-path a secret traces from a starting curve, as graph vertex ids.
@@ -1223,7 +1221,7 @@ function nodePathFor(startCurve: Curve, secret: Secret): number[] {
 
 function drawKex(overlays: OverlayPath[], sharedId: number | null) {
   const marks = sharedId !== null
-    ? [{ id: sharedId, color: cssVar('--c-shared'), label: 'shared secret' }]
+    ? [{ id: sharedId, color: cssVar('--c-shared'), label: 'shared curve class' }]
     : [];
   drawIsogenyGraph(canvasKex, graph, graphColors(), {
     startId: 0,
@@ -1345,6 +1343,9 @@ function renderExchangeSummary(r: typeof exchange) {
           isFirst ? ' — which is Alice&rsquo;s own vector' : ' — an equivalent key, not Alice&rsquo;s literal one'
         }`;
 
+  const sharedNode = graph.nodes[nodeIdForCurve(graph, r.aliceShared)];
+  const vertex = sharedNode?.label ?? 'outside the displayed graph';
+
   sidhOutput.innerHTML = `
     <div class="kv"><span>Alice secret</span><code>[${r.alice.secret.join(', ')}]  =  ${fmtSecret(r.alice.secret)}</code></div>
     <div class="kv"><span>Bob secret</span><code>[${r.bob.secret.join(', ')}]  =  ${fmtSecret(r.bob.secret)}</code></div>
@@ -1353,8 +1354,8 @@ function renderExchangeSummary(r: typeof exchange) {
     <div class="kv"><span>Alice re-walks</span><code>her secret from Bob's curve → j = ${jInvariant(r.aliceShared)}</code></div>
     <div class="kv"><span>Bob re-walks</span><code>his secret from Alice's curve → j = ${jInvariant(r.bobShared)}</code></div>
     <div class="kv result ${r.agree ? 'ok' : 'bad'}">
-      <span>Shared secret</span>
-      <code>${r.agree ? `✓ both parties agree — the diamonds close on the same vertex:  j = ${r.sharedInvariant}` : '✗ disagreement (should never happen)'}</code>
+      <span>Shared curve class</span>
+      <code>${r.agree ? `✓ both parties agree — the diamonds close on the same vertex: j = ${r.sharedInvariant} (vertex ${vertex})` : '✗ disagreement (should never happen)'}</code>
     </div>
     <div class="kv"><span id="collision-label">Equivalent secrets</span><code id="collision-class">${collision}</code></div>
   `;
@@ -1384,7 +1385,7 @@ function showExchange(next: typeof exchange) {
   const bobPub = nodePathFor(PARAMS.E0, r.bob.secret);
   const aliceShared = nodePathFor(r.bob.publicCurve, r.alice.secret); // Alice re-walks from Bob's curve
   const bobShared = nodePathFor(r.alice.publicCurve, r.bob.secret); // Bob re-walks from Alice's curve
-  const sharedId = aliceShared[aliceShared.length - 1];
+  const sharedId = r.agree ? aliceShared[aliceShared.length - 1] : null;
 
   const cAlice = cssVar('--c-alice');
   const cBob = cssVar('--c-bob');
@@ -1442,7 +1443,8 @@ document.getElementById('btn-use-secrets')!.addEventListener('click', () => {
   // exponent would run an exchange the learner did not ask for while their own
   // number sat in the box beside it.
   if (typeof alice === 'string' || typeof bob === 'string') {
-    secretError.textContent = typeof alice === 'string' ? alice : (bob as string);
+    const reason = typeof alice === 'string' ? alice : bob;
+    secretError.textContent = `${reason} The result below is from the last completed exchange.`;
     return;
   }
   secretError.textContent = '';

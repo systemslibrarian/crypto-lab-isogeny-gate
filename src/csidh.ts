@@ -11,7 +11,7 @@
  *     class-group action. A secret exponent says how many times to walk that way.
  *   • Because the class group is abelian, the walks commute: Alice applying her
  *     secret to Bob's curve lands on exactly the same curve as Bob applying his to
- *     Alice's. That shared curve (its j-invariant) is the agreed secret.
+ *     Alice's. Agreement is on the curve class over the base field.
  *
  * The parameters are minuscule, so the whole key space can be brute-forced in a
  * blink (see {@link bruteForceRecover}). That is the point of a teaching toy:
@@ -159,7 +159,7 @@ export function groupActionPath(
  * Key exchange
  * ------------------------------------------------------------------ */
 
-/** Cryptographically-random secret exponent vector. */
+/** Sample a toy vector. Byte reduction is uniform for the fixed range 0–7. */
 export function randomSecret(params: CSIDHParams = PARAMS): Secret {
   const bytes = new Uint8Array(params.ells.length);
   crypto.getRandomValues(bytes);
@@ -196,9 +196,9 @@ export interface KeyExchangeResult {
   bob: KeyPair;
   aliceShared: Curve;
   bobShared: Curve;
-  /** The agreed secret value both parties compute. */
+  /** The j-invariant of Alice's endpoint, for display. */
   sharedInvariant: bigint;
-  /** True iff both parties really landed on the same curve. */
+  /** True iff the endpoints belong to the same GF(p)-isomorphism class. */
   agree: boolean;
 }
 

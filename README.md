@@ -12,8 +12,11 @@ preserve the group structure. They underpin a family of post-quantum proposals
 whose security rests on the hardness of finding a path between two curves in a
 supersingular isogeny graph.
 
-This demo implements a **toy CSIDH** — a genuine commutative group-action key
-exchange — and uses it to tell the cautionary tale of **SIDH**: proposed by Jao
+This demo implements a **restricted CSIDH-style classroom action** with two
+positive rational directions and a custom 0–7 exponent grid. It uses short
+Weierstrass curves over GF(419). The [reference construction](https://research.tue.nl/files/115703333/2018_383.pdf)
+uses signed exponents and Montgomery representatives (p. 26). The exhibit uses this model to
+introduce the separate history of **SIDH**: proposed by Jao
 and De Feo at PQCrypto 2011, submitted to NIST as **SIKE** for round 1 in
 November 2017, and broken in minutes by the **Castryck–Decru attack** in July
 2022. The underlying scheme had stood for eleven years; its NIST candidacy lasted
@@ -27,7 +30,7 @@ under five.
 | Vélu ℓ-isogeny codomains | **Real** (classical Vélu formulas) |
 | Vélu ℓ-isogeny point images `φ(P)` (`ec.ts`) | **Real** (Vélu image formula; the map animated in Exhibit 1) |
 | Supersingularity / point counting | **Real** (`#E = p+1`) |
-| CSIDH key exchange (`csidh.ts`) | **Real** group action; Alice and Bob provably agree |
+| CSIDH-style agreement (`csidh.ts`) | Exact toy group action with a runtime isomorphism check over GF(419) |
 | Isogeny graph (`graph.ts`) | **Real**, built by walking actual isogenies |
 | Brute-force key recovery | **Real** exhaustive search over the toy key space |
 | Castryck–Decru attack itself | **Not implemented** — explained in prose (it needs higher-genus gluing via Kani's lemma; far beyond a toy) |
@@ -65,16 +68,16 @@ Five interactive exhibits:
    and its quadratic twist share a `j` and are separate vertices, the twin
    primed). **Build a walk one edge at a time** with `+1 ℓ-isogeny` buttons —
    every step is taken from the curve you are actually standing on — and watch
-   the running exponent vector, which *is* a CSIDH secret, assemble; or walk a
+   the toy exponent vector assemble; or walk a
    genuine random path. Then **spend that vector in both ℓ orders** and watch two
    different routes finish on one vertex: commutativity demonstrated, not
    asserted. A model note states what the drawing leaves out, and live
    self-checks re-run the walk against the group action for every vector in the
    key space.
-3. **CSIDH key exchange** — Alice and Bob run the real protocol **as animated
-   walks on the same graph**: two paths leave `E₀`, then each re-walks from the
-   other's endpoint and both close on one shared vertex — the commuting diamond
-   made visible. Agreement is checked at runtime.
+3. **CSIDH-style toy agreement** — Alice and Bob re-walk from each other’s
+   endpoints. The verdict checks the shared curve class over GF(419) and shows
+   its vertex label and `j`-invariant. Distinct classes can share `j`. External
+   public-key validation, authentication and key derivation are outside this model.
 4. **The gate: breaking it** — Shows the **key space as a grid** of candidate
    `(5^i, 7^j)` vectors and lights each cell as the search actually tests it —
    the display is driven by the search, not replayed after it — until one
@@ -92,7 +95,7 @@ Five interactive exhibits:
 
 - **Mathematical hardness does not prevent implementation leakage.** [Kim et al., *Power Analysis on SQIsign via Ideal Reconstruction from Quaternion Leakages* (ePrint 2026/2508)](https://eprint.iacr.org/2026/2508), received 16 October and published 17 October 2026, is a **preprint** reporting key recovery from leaked intermediate values in Round-3 SQIsign signing, including partial leakage. The result is **attack-model-conditional**: it does not establish a public-key-only mathematical break of SQIsign or a break of CSIDH. This lab does not implement SQIsign or reproduce the reported power analysis.
 - **Auxiliary data can be the weakness.** SIDH published the images of torsion points under each party's secret isogeny; those images looked harmless for a decade and were exactly what the Castryck–Decru attack used to recover the secret.
-- **Long scrutiny is not proof of security.** SIDH survived eleven years of analysis (2011–2022), and SIKE four NIST rounds (2017–2022), before a fast *classical* break ended it.
+- **Long scrutiny is not proof of security.** SIDH survived eleven years of analysis (2011–2022), and SIKE [entered NIST Round 4](https://csrc.nist.gov/News/2022/pqc-candidates-to-be-standardized-and-round-4) in July 2022, before a fast *classical* break ended it.
 - **Toy parameters offer no security.** This demo's `GF(419)` field and tiny key space are for visibility only and are exhaustively breakable.
 - **CSIDH is subtle in its own right.** Concrete CSIDH security levels and constant-time implementations of the group action remain actively studied; "the SIDH attack does not apply" is not the same as "fast and safe at scale."
 
@@ -124,7 +127,8 @@ npm run dev
 
 ## Reading the toy graph
 
-The code walks in the positive rational directions of degrees 5 and 7 at p = 419. The canvas draws connections without arrowheads. Each implemented step moves forward in its chosen direction. To find a point for a step, the sampler tries an x-coordinate, tests whether the curve equation has a square root, and takes the root returned by the routine. It does not draw a fresh random sign for y.
+The code walks in the positive rational directions of degrees 5 and 7 at p = 419. The canvas draws connections without arrowheads. Each implemented step moves forward in its chosen direction. To find a point for a step, the sampler tries an x-coordinate, tests whether the curve equation has a square root, and takes the root returned by the routine. It does not draw a fresh random sign for y. This sample locates the same rational
+kernel up to a choice of generator. It is unsuitable for cryptographic sampling.
 
 ## Why CSIDH, to tell SIDH's story?
 
@@ -132,7 +136,7 @@ SIDH and CSIDH are cousins. SIDH had each party publish, alongside their curve,
 the **images of torsion points** under their secret isogeny. Those images were
 believed safe for ten years — and were exactly what Castryck and Decru used to
 reconstruct the secret. CSIDH publishes **only a curve**, no torsion images, so
-that specific attack does not apply to it. Demonstrating a working CSIDH and then
+that specific attack does not apply to it. Demonstrating the restricted toy action and then
 explaining what extra information sank SIDH is the most honest way to show *why*
 beautiful, well-scrutinised math can still fail.
 

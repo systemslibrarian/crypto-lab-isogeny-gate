@@ -84,10 +84,15 @@ describe('UI wiring', () => {
     expect(out).not.toContain('✗');
   });
 
-  it('exhibit 3 reaches an agreed shared secret', () => {
+  it('exhibit 3 identifies the shared curve class and its limits', () => {
     document.getElementById('btn-run-sidh')!.dispatchEvent(new Event('click'));
     const out = document.getElementById('sidh-output')!.textContent ?? '';
     expect(out).toContain('both parties agree');
+    expect(out).toContain('Shared curve class');
+    expect(out).toMatch(/same vertex: j = \d+ \(vertex [^)]{1,9}\)/);
+    const exhibit = document.getElementById('exhibit-3')!.textContent;
+    expect(exhibit).toContain('Equal');
+    expect(exhibit).toContain('authentication and key derivation');
   });
 
   it('exhibit 4 brute-forces the same Alice exhibit 3 shows', async () => {
@@ -178,6 +183,7 @@ describe('exhibit 3 secret picker', () => {
     setSecrets([String(PARAMS.expBound + 1), '0'], ['1', '1']);
     use();
     expect(error()).toContain(`between 0 and ${PARAMS.expBound}`);
+    expect(error()).toContain('last completed exchange');
     // Rejected means unchanged: the previous exchange is still the one on screen.
     expect(summary()).toBe(before);
   });

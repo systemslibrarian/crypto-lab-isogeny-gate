@@ -13,7 +13,7 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c8135ebcc31657e4e0e63d057505c68c6bc994e5'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '88737a9fe87619f3fe2e6304d2cc567b7e8d2c1b'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,10 +22,16 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Require the reviewed revision and workflow-only changes
+      - name: Require the reviewed parent and exact source files
         run: |
-          test "$(git rev-parse HEAD^)" = "df03f52875ca51d8a396fd57d2229b990d11d6f6"
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude).github/workflows/ci.yml'
+          test "$(git rev-parse HEAD^)" = "88737a9fe87619f3fe2e6304d2cc567b7e8d2c1b"
+          set -eu -o pipefail
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml')
+          test "$changed" = "$(printf '%s\n' README.md src/csidh.ts src/main.ts src/ui.test.ts)"
+          test "$(git hash-object README.md)" = "9c1441b71a14f32be00e06dd3e5fdbd5756dbde7"
+          test "$(git hash-object src/csidh.ts)" = "699cab6f1a989ebbbabf7bf2ccb48fa34bf59e89"
+          test "$(git hash-object src/main.ts)" = "096e69c3898800849dca223eb3c558d7f6c3f3ca"
+          test "$(git hash-object src/ui.test.ts)" = "c3807134226f3d99247929cc702119c2c30ec570"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -34,13 +40,14 @@ jobs:
       - name: Run the correction checks
         run: |
           npx --no-install vitest run src/ec.test.ts src/contrast.test.ts
+          npx --no-install vitest run src/ui.test.ts -t 'identifies the shared curve class|typed exponents|past the bound'
       - run: npm run build
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "2a1571476b69c55dad547f7cfc5467ce5e3453f38da4f63c7b699802c7028031"
+          test "${actual%% *}" = "28db371223e64753fd21d239d49b05896dbd39b1d4e4bf512a076ffb1b43f48b"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -65,7 +72,7 @@ jobs:
   # `needs:` cannot cross files, so a reusable call is the only way for the
   # merge and the publish to wait on the same definition.
   gate:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'c8135ebcc31657e4e0e63d057505c68c6bc994e5'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '88737a9fe87619f3fe2e6304d2cc567b7e8d2c1b'
     uses: ./.github/workflows/gate.yml
 
   build:

@@ -94,14 +94,14 @@ Five interactive exhibits:
 - **Deterministic-CSIDH fault research — 20 October 2026.** Deterministic execution can make the same secret-dependent step easier to target repeatedly. Banegas, Dimitrova and Trimoska study fault attacks on deterministic CSIDH variants and OSIDH-LD. They recover full OSIDH-LD keys in software fault simulation and separately demonstrate a targeted instruction skip on ChipWhisperer-Lite hardware. This is not complete hardware key recovery or a public-key-only mathematical break of CSIDH. The result requires targeted fault injection and output observations; it is distinct from the SIDH/SIKE mathematical break. [Banegas, Dimitrova and Trimoska, *From if to Oops: Turning a conditional into a key-recovery oracle*, ePrint 2026/2542](https://eprint.iacr.org/2026/2542), received 19 October and approved 20 October 2026. **Preprint; attack-model-conditional.** This lab does not implement the attacked variants or reproduce the fault experiment.
 
 - **Mathematical hardness does not prevent implementation leakage.** [Kim et al., *Power Analysis on SQIsign via Ideal Reconstruction from Quaternion Leakages* (ePrint 2026/2508)](https://eprint.iacr.org/2026/2508), received 16 October and published 17 October 2026, is a **preprint** reporting key recovery from leaked intermediate values in Round-3 SQIsign signing, including partial leakage. The result is **attack-model-conditional**: it does not establish a public-key-only mathematical break of SQIsign or a break of CSIDH. This lab does not implement SQIsign or reproduce the reported power analysis.
-- **Auxiliary data can be the weakness.** SIDH published the images of torsion points under each party's secret isogeny; those images looked harmless for a decade and were exactly what the Castryck–Decru attack used to recover the secret.
+- **Auxiliary data can be the weakness.** The [original SIDH paper](https://doi.org/10.1515/jmc-2012-0015) acknowledged that the published torsion-point images exposed part of the secret isogeny's action. The authors conjectured that the leakage would not compromise the secret. Those images were central to the later Castryck–Decru result.
 - **Long scrutiny is not proof of security.** SIDH survived eleven years of analysis (2011–2022), and SIKE [entered NIST Round 4](https://csrc.nist.gov/News/2022/pqc-candidates-to-be-standardized-and-round-4) in July 2022, before a fast *classical* break ended it.
 - **Toy parameters offer no security.** This demo's `GF(419)` field and tiny key space are for visibility only and are exhaustively breakable.
 - **CSIDH is subtle in its own right.** Concrete CSIDH security levels and constant-time implementations of the group action remain actively studied; "the SIDH attack does not apply" is not the same as "fast and safe at scale."
 
 ## Real-World Usage
 
-- **SIDH/SIKE** was a NIST PQC KEM candidate from round 1 (November 2017), still standing as a round-4 alternate when the July 2022 Castryck–Decru attack ended it; it is no longer recommended for any use.
+- **SIKE**, a KEM built from SIDH, was a NIST Round-1 candidate, a Round-3 alternate and one of four KEMs advanced to Round 4 on 5 July 2022. The [Castryck–Decru paper](https://doi.org/10.1007/978-3-031-30589-4_15) reported about ten minutes on one core for SIKEp434 in the authors' implementation. SIDH and SIKE are insecure and should not be used.
 - **CSIDH** is studied as a compact, commutative isogeny key exchange with very small keys, of ongoing academic interest.
 - **SQIsign** is an isogeny-based signature submitted to NIST's additional-signatures process, notable for very small signatures. It [advanced to round 3](https://csrc.nist.gov/News/2026/nist-advances-9-candidates-to-the-3rd-round-of-pqc) on 14 May 2026 as the only isogeny-based candidate — NIST IR 8610 gives the rationale — and its round-3 specification (version 3.0, 1 September 2026) raised the parameter sizes, listing an 83-byte public key and a 200-byte signature at NIST level I.
 - **Isogeny machinery** — including the higher-dimensional isogeny techniques behind the SIDH break — is now an active research tool across cryptography and number theory.
@@ -133,10 +133,10 @@ kernel up to a choice of generator. It is unsuitable for cryptographic sampling.
 ## Why CSIDH, to tell SIDH's story?
 
 SIDH and CSIDH are cousins. SIDH had each party publish, alongside their curve,
-the **images of torsion points** under their secret isogeny. Those images were
-believed safe for ten years — and were exactly what Castryck and Decru used to
-reconstruct the secret. CSIDH publishes **only a curve**, no torsion images, so
-that specific attack does not apply to it. Demonstrating the restricted toy action and then
+the **images of torsion points** under their secret isogeny. The original authors
+identified this leakage and conjectured it would be safe. Castryck and Decru
+showed otherwise. CSIDH publishes a curve representative without torsion images,
+so that specific attack does not apply to it. Demonstrating the restricted toy action and then
 explaining what extra information sank SIDH is the most honest way to show *why*
 beautiful, well-scrutinised math can still fail.
 

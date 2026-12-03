@@ -32,3 +32,21 @@ test('the classroom walks return to the base vertex at their cycle lengths', asy
     .analyze();
   expect(violations).toEqual([]);
 });
+
+test('the SIDH history scopes the published timing and the CSIDH distinction', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const exhibit = page.locator('#exhibit-4');
+  await expect(exhibit.getByRole('link', { name: 'original SIDH paper' })).toHaveAttribute(
+    'href', 'https://doi.org/10.1515/jmc-2012-0015',
+  );
+  await expect(exhibit).toContainText(/conjectured that this information would not compromise/);
+  await expect(exhibit).toContainText(/about ten minutes on one core for SIKEp434/);
+  await expect(exhibit).toContainText('entered NIST Round 4');
+  await expect(exhibit).toContainText('CSIDH has separate security assumptions.');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#exhibit-4')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});

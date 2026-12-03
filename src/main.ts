@@ -62,10 +62,9 @@ app.innerHTML = `
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
       <p class="cl-hero-why-text">
-        Isogenies are a leading post-quantum family, yet a decade-trusted cousin,
-        SIDH, collapsed in minutes to the Castryck–Decru attack. Seeing which
-        structure held and which leaked is the difference between a survivor and a
-        cautionary tale.
+        SIDH and CSIDH use isogenies but publish different information. The
+        Castryck–Decru result shows why the extra information published by SIDH
+        mattered. CSIDH still needs its own security analysis.
       </p>
     </aside>
   </header>
@@ -284,16 +283,20 @@ app.innerHTML = `
         <strong>What broke SIDH.</strong> SIDH (a different scheme) had each party
         publish not just their curve but the
         <button type="button" class="gloss" data-term="torsion">images of torsion
-        points</button> under their secret isogeny. In July 2022, Castryck and
-        Decru showed those images over-determine the secret: glued into a
-        higher-dimensional
+        points</button> under their secret isogeny. The
+        <a href="https://doi.org/10.1515/jmc-2012-0015">original SIDH paper</a>
+        acknowledged that these images revealed part of the isogeny's action and
+        conjectured that this information would not compromise the secret. In July
+        2022, Castryck and Decru showed that the images were enough for a classical
+        attack using a higher-dimensional
         <button type="button" class="gloss" data-term="abelian-surface">abelian
         surface</button> (via
-        <button type="button" class="gloss" data-term="kani">Kani's lemma</button>),
-        they let an attacker reconstruct the secret isogeny in <em>minutes</em>. An
-        eleven-year-old scheme — a NIST candidate (as SIKE) for under five of those
-        years — fell. CSIDH publishes only a curve — no torsion images — so that
-        attack does not apply to it.
+        <button type="button" class="gloss" data-term="kani">Kani's lemma</button>).
+        Their <a href="https://doi.org/10.1007/978-3-031-30589-4_15">reported
+        implementation</a> took about ten minutes on one core for SIKEp434, shortly
+        after SIKE <a href="https://csrc.nist.gov/News/2022/pqc-candidates-to-be-standardized-and-round-4">entered NIST Round 4</a>.
+        CSIDH publishes a curve representative without torsion images, so this
+        particular attack does not apply to it. CSIDH has separate security assumptions.
       </p>
       <p>
         <strong>What we can break here.</strong> Our parameters are tiny, so the

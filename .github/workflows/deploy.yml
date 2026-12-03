@@ -27,6 +27,20 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Confirm the single Isogeny Gate history release
+        id: graph-release
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
+             [[ "$(git rev-parse HEAD^)" == '2c753cd251a5ace166955aaf4c9c49fc9a4ab151' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'c333571844d3e7730f9cb294ab0e5b1dee5f546d3be0f9b10d7a62a18a8bca60'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -39,6 +53,18 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify the reviewed production artifact
+        if: steps.graph-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          a72f455ae946a3410e665b8211fef9b92e70f8ad458bf04262f5d0bb23370c6d  dist/assets/index-BasKwQBW.js
+          50de3fbb7fdc55661f45e231f0e65cf7365bd4dfcf89aea914d31c768d509420  dist/assets/index-DilfhIlP.css
+          37ca24359a7159e9365bf2a773057805123ccd4b726c1c4325afcfe1c02b796c  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

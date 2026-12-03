@@ -14,12 +14,13 @@
  *     Alice's. Agreement is on the curve class over the base field.
  *
  * The parameters are minuscule, so the whole key space can be brute-forced in a
- * blink (see {@link bruteForceRecover}). That is the point of a teaching toy:
- * the mathematics is exact and honest; only the size is insecure.
+ * blink (see {@link bruteForceRecover}). This model uses custom parameters and
+ * positive directions only. A deployed protocol also needs key validation,
+ * encoding, authentication and key derivation.
  *
- * This is the CSIDH family — a *survivor* of the isogeny world. It is NOT SIDH,
- * and it is exactly because CSIDH publishes only a curve (and no torsion-point
- * images) that the Castryck–Decru attack on SIDH does not apply to it.
+ * This illustrates a restricted action in the CSIDH family. CSIDH omits the
+ * torsion-point images used by the Castryck–Decru attack on SIDH and has its
+ * own security assumptions.
  */
 
 import {

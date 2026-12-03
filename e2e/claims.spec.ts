@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /**
@@ -115,6 +116,29 @@ test('both parties re-walk onto one curve, and that curve is the shared secret',
   expect(out).toContain('both parties agree');
   const shared = /same vertex: j = (\d+)/.exec(out)!;
   expect(shared[1]).toBe(aliceRe[1]);
+});
+
+test('public endpoints are curve classes and the KEM guidance separates authentication', async ({ page }) => {
+  await open(page);
+  await setSecrets(page, ['0', '0'], ['0', '0']);
+  await page.locator('#btn-use-secrets').click();
+
+  const out = await summary(page);
+  const alice = /Alice public\s*j = 0 \(vertex ([^)]+)\)/.exec(out);
+  const bob = /Bob public\s*j = 0 \(vertex ([^)]+)\)/.exec(out);
+  expect(alice).not.toBeNull();
+  expect(bob).not.toBeNull();
+  expect(alice?.[1]).toBe(bob?.[1]);
+  expect(out).toContain('both parties agree');
+  expect(out).toContain('same vertex: j = 0');
+
+  const guidance = page.getByText('ML-KEM establishes a shared secret;', { exact: false });
+  await expect(guidance).toContainText('peer authentication is a separate protocol step');
+  await expect(guidance.getByRole('link', { name: 'FIPS 203 ML-KEM implementation' }))
+    .toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/203/final');
+  const scan = await new AxeBuilder({ page }).include('#sidh-output').include('.disclaimer')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 // --- exhibit 3: the learner-supplied secrets ---------------------------------

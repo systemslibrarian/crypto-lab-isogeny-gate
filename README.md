@@ -45,7 +45,10 @@ trivially breakable. **This is a teaching tool, not a cryptographic library.**
 - **Understanding structure-breaking attacks** — Castryck–Decru was not a
   parameter-tuning failure; it exploited auxiliary data that looked harmless.
 - **Do NOT use it for anything real** — never use SIDH/SIKE in production, and do
-  not use this toy for anything real. For key encapsulation use **ML-KEM** (NIST FIPS 203).
+  not use this toy for anything real. Use a vetted [FIPS 203 ML-KEM implementation](https://csrc.nist.gov/pubs/fips/203/final)
+  for encapsulation within a protocol that supplies the required peer authentication.
+  ML-KEM establishes a shared secret. [NIST SP 800-227](https://csrc.nist.gov/pubs/sp/800/227/final)
+  explains the separate authentication requirements.
 
 ## Live Demo
 
@@ -76,7 +79,7 @@ Five interactive exhibits:
    key space.
 3. **CSIDH-style toy agreement** — Alice and Bob re-walk from each other’s
    endpoints. The verdict checks the shared curve class over GF(419) and shows
-   its vertex label and `j`-invariant. Distinct classes can share `j`. External
+   its vertex label and `j`-invariant. The public endpoints report both values as well, because distinct classes can share `j`. External
    public-key validation, authentication and key derivation are outside this model.
 4. **The gate: breaking it** — Shows the **key space as a grid** of candidate
    `(5^i, 7^j)` vectors and lights each cell as the search actually tests it —

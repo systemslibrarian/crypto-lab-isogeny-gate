@@ -353,8 +353,10 @@ app.innerHTML = `
         This lab does not implement the attacked variants or reproduce the fault experiment.</p>
       <p class="disclaimer">
         <strong>Not for production.</strong> Parameters here (<span class="m">p = ${PARAMS.p}</span>)
-        are chosen for visibility and are trivially breakable. For real
-        key encapsulation use <span class="m">ML-KEM</span> (NIST FIPS&nbsp;203).
+        are chosen for visibility and are trivially breakable. Use a vetted
+        <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS&nbsp;203 ML-KEM implementation</a>
+        for key encapsulation within a protocol that authenticates the peers as required.
+        ML-KEM establishes a shared secret; peer authentication is a separate protocol step.
       </p>
     </section>
   </main>
@@ -1346,14 +1348,15 @@ function renderExchangeSummary(r: typeof exchange) {
           isFirst ? ' — which is Alice&rsquo;s own vector' : ' — an equivalent key, not Alice&rsquo;s literal one'
         }`;
 
-  const sharedNode = graph.nodes[nodeIdForCurve(graph, r.aliceShared)];
-  const vertex = sharedNode?.label ?? 'outside the displayed graph';
+  const vertexLabel = (curve: Curve) =>
+    graph.nodes[nodeIdForCurve(graph, curve)]?.label ?? 'outside the displayed graph';
+  const vertex = vertexLabel(r.aliceShared);
 
   sidhOutput.innerHTML = `
     <div class="kv"><span>Alice secret</span><code>[${r.alice.secret.join(', ')}]  =  ${fmtSecret(r.alice.secret)}</code></div>
     <div class="kv"><span>Bob secret</span><code>[${r.bob.secret.join(', ')}]  =  ${fmtSecret(r.bob.secret)}</code></div>
-    <div class="kv"><span>Alice public</span><code>j = ${jInvariant(r.alice.publicCurve)}  (where her walk from E₀ ends)</code></div>
-    <div class="kv"><span>Bob public</span><code>j = ${jInvariant(r.bob.publicCurve)}  (where his walk from E₀ ends)</code></div>
+    <div class="kv"><span>Alice public</span><code>j = ${jInvariant(r.alice.publicCurve)} (vertex ${vertexLabel(r.alice.publicCurve)})</code></div>
+    <div class="kv"><span>Bob public</span><code>j = ${jInvariant(r.bob.publicCurve)} (vertex ${vertexLabel(r.bob.publicCurve)})</code></div>
     <div class="kv"><span>Alice re-walks</span><code>her secret from Bob's curve → j = ${jInvariant(r.aliceShared)}</code></div>
     <div class="kv"><span>Bob re-walks</span><code>his secret from Alice's curve → j = ${jInvariant(r.bobShared)}</code></div>
     <div class="kv result ${r.agree ? 'ok' : 'bad'}">

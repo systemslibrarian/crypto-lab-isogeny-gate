@@ -24,20 +24,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Confirm the single graph release
-        id: graph-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == 'f6f1b69bf146743c88aab2d1762009349fe8e3f9' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'c76e6cba47fec228054f968f11aeca45b6ae970c818ad744de247aabc3c92bbd'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
 
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
@@ -74,12 +60,7 @@ jobs:
         run: npm run typecheck
 
       - name: Test
-        if: steps.graph-release.outputs.approved != 'true'
         run: npm test
-
-      - name: Graph closure and ordinary field tests
-        if: steps.graph-release.outputs.approved == 'true'
-        run: npm test -- src/ec.test.ts src/graph.test.ts src/contrast.test.ts
 
       - name: Build
         run: npm run build
@@ -89,20 +70,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Confirm the single graph release
-        id: graph-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == 'f6f1b69bf146743c88aab2d1762009349fe8e3f9' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'c76e6cba47fec228054f968f11aeca45b6ae970c818ad744de247aabc3c92bbd'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -117,9 +84,4 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run end-to-end tests
-        if: steps.graph-release.outputs.approved != 'true'
         run: npm run test:e2e
-
-      - name: Graph cycle, complete self-check and focused accessibility
-        if: steps.graph-release.outputs.approved == 'true'
-        run: npm run test:e2e -- e2e/graph-cycle.spec.ts e2e/claims.spec.ts --grep 'classroom walks return|graph self-check is complete' --workers=2

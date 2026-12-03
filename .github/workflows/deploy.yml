@@ -27,20 +27,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Confirm the single graph release
-        id: graph-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == 'f6f1b69bf146743c88aab2d1762009349fe8e3f9' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'c76e6cba47fec228054f968f11aeca45b6ae970c818ad744de247aabc3c92bbd'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -53,18 +39,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Verify the reviewed production artifact
-        if: steps.graph-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          8762ba11ac9ed8351514ca592dc97e4fa2bb0ef7a762f50adbbfb353d4a9fed2  dist/assets/index-D2b8E6OA.js
-          50de3fbb7fdc55661f45e231f0e65cf7365bd4dfcf89aea914d31c768d509420  dist/assets/index-DilfhIlP.css
-          267820bab2117592d35a7c4e4ddff3695d03ac10ccc87eb4a43e63c1116cfe21  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

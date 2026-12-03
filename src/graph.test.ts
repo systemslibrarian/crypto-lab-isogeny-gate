@@ -9,6 +9,7 @@ import {
 } from './csidh';
 import {
   buildIsogenyGraph,
+  cycleLength,
   describeGraphModel,
   randomWalk,
   walkStart,
@@ -21,6 +22,25 @@ const graph = buildIsogenyGraph();
 const [ELL_A, ELL_B] = PARAMS.ells;
 
 describe('isogeny graph', () => {
+  it('reports closure at the exact step limit and rejects a truncated walk', () => {
+    const degree = PARAMS.ells[0];
+    const reached = new Set([0]);
+    const queue = [0];
+    for (const id of queue) {
+      for (const edge of graph.edges.filter(edge => edge.ell === degree)) {
+        const next = edge.from === id ? edge.to : edge.to === id ? edge.from : undefined;
+        if (next === undefined || reached.has(next)) continue;
+        reached.add(next);
+        queue.push(next);
+      }
+    }
+    const length = reached.size;
+    expect(length).toBeGreaterThan(1);
+    expect(cycleLength(PARAMS.E0, degree, length)).toBe(length);
+    expect(() => cycleLength(PARAMS.E0, degree, length - 1)).toThrow(/did not close/);
+    expect(() => cycleLength(PARAMS.E0, degree, 0)).toThrow(/positive integer/);
+  });
+
   it('has more than one node and starts at E0', () => {
     expect(graph.nodes.length).toBeGreaterThan(1);
     expect(graph.nodes[0].curve).toEqual(PARAMS.E0);

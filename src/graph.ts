@@ -52,17 +52,19 @@ function sameClass(a: Curve, b: Curve): boolean {
 }
 
 /**
- * How many ℓ-steps it takes to return to `start`. The action is invertible, so
- * the orbit of a single ℓ is a clean cycle and this always terminates.
+ * Count the ℓ-steps needed to return to the starting isomorphism class.
+ * A step limit may end the search before the orbit closes.
  */
-function cycleLength(start: Curve, ell: number, limit = 1024): number {
-  let c = applyIsogenyStep(start, ell);
-  let n = 1;
-  while (!sameClass(c, start) && n < limit) {
-    c = applyIsogenyStep(c, ell);
-    n++;
+export function cycleLength(start: Curve, ell: number, limit = 1024): number {
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    throw new RangeError('Cycle step limit must be a positive integer');
   }
-  return n;
+  let curve = start;
+  for (let steps = 1; steps <= limit; steps++) {
+    curve = applyIsogenyStep(curve, ell);
+    if (sameClass(curve, start)) return steps;
+  }
+  throw new RangeError(`The degree-${ell} cycle did not close within ${limit} steps`);
 }
 
 /**

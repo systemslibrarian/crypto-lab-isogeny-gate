@@ -1,0 +1,34 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('the classroom walks return to the base vertex at their cycle lengths', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const output = page.locator('#graph-output');
+  const currentVertex = async () => {
+    const text = await output.innerText();
+    return /vertex ([^)]+)\)/.exec(text)?.[1];
+  };
+  for (const [buttonId, length] of [['btn-step-a', 9], ['btn-step-b', 27]] as const) {
+    await page.locator('#btn-reset-walk').click();
+    const step = page.locator('#' + buttonId);
+    await step.click();
+    const walk = output.locator('.kv').filter({ hasText: 'Walk (vertices)' }).locator('code');
+    const [origin] = (await walk.innerText()).split(' → ');
+    expect(origin).toBeTruthy();
+    expect(await currentVertex()).not.toEqual(origin);
+    for (let index = 2; index < length; index++) {
+      await step.click();
+      expect(await currentVertex()).not.toEqual(origin);
+    }
+    await step.click();
+    expect(await currentVertex()).toEqual(origin);
+    await expect(output).toContainText(`${length} ℓ-isogenies from E₀`);
+  }
+  const { violations } = await new AxeBuilder({ page })
+    .include('#graph-output')
+    .include('#canvas-graph')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});

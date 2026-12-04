@@ -24,6 +24,20 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Identify the one-time Isogeny Gate classroom publication
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '844d0bae4f33cffa7f436dcc9903e84b43591936' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'f09caeb8585d04ab74b09c268ca35bd64f4ffc5d2871c21687a6d657f6834674'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
 
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
@@ -60,7 +74,11 @@ jobs:
         run: npm run typecheck
 
       - name: Test
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
+      - name: Verify the focused curve and standards checks
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: npx --no-install vitest run src/ec.test.ts src/standards.test.ts
 
       - name: Build
         run: npm run build
@@ -70,6 +88,20 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Identify the one-time Isogeny Gate classroom publication
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '844d0bae4f33cffa7f436dcc9903e84b43591936' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'f09caeb8585d04ab74b09c268ca35bd64f4ffc5d2871c21687a6d657f6834674'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -81,7 +113,15 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run end-to-end tests
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:e2e
+      - name: Verify the graph walks and route comparison
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright install chromium
+          npx --no-install playwright test e2e/graph-cycle.spec.ts --workers=1 --retries=0

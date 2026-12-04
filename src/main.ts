@@ -156,9 +156,9 @@ app.innerHTML = `
       <p>
         Take your exponent vector and spend it twice from
         <span class="m">E₀</span>: all the ${ELL_A}-steps first, then all the
-        ${ELL_B}-steps — and then the other way round. Two routes, and (for any
-        vector with some of each) different curves in between. They finish on the
-        same vertex. That is the
+        ${ELL_B}-steps, then the other way round. Compare the vertices at each
+        step: the routes can visit the same set of curves in different orders.
+        They finish on the same vertex. That is the
         <button type="button" class="gloss" data-term="commutes">commutativity</button>
         the next exhibit's key exchange is built on, and it is checked here rather
         than asserted.
@@ -1063,16 +1063,14 @@ document.getElementById('btn-commute')!.addEventListener('click', () => {
     : null;
   renderGraph();
 
-  // How many vertices the two routes disagree on along the way — the point being
-  // that they genuinely take different paths, not the same one twice.
-  const midA = new Set(walkNodes(first.states).slice(1, -1));
-  const midB = walkNodes(second.states).slice(1, -1);
-  const divergent = midB.filter((id) => !midA.has(id)).length;
+  const routeA = walkNodes(first.states).slice(1, -1);
+  const routeB = walkNodes(second.states).slice(1, -1);
+  const divergent = routeB.filter((id, index) => id !== routeA[index]).length;
 
   commuteOutput.innerHTML = `
     <div class="kv"><span>Route 1</span><code>${ELL_A}^${i} then ${ELL_B}^${j}:  ${first.states.map((s) => graph.nodes[s.nodeId].label).join(' → ')}</code></div>
     <div class="kv"><span>Route 2</span><code>${ELL_B}^${j} then ${ELL_A}^${i}:  ${second.states.map((s) => graph.nodes[s.nodeId].label).join(' → ')}</code></div>
-    <div class="kv"><span>Different in between?</span><code>${divergent > 0 ? `yes — ${divergent} intermediate ${divergent === 1 ? 'curve is' : 'curves are'} visited by only one of the two routes` : 'no — at this vector the two routes happen to coincide'}</code></div>
+    <div class="kv"><span>Different in between?</span><code>${divergent > 0 ? `yes — different vertices at ${divergent} intermediate ${divergent === 1 ? 'step' : 'steps'}` : 'no — both routes visit the same vertex at every step'}</code></div>
     <div class="kv"><span>Route 1 ends on</span><code>${fmtCurve(endA.curve)}   (j = ${jInvariant(endA.curve)})</code></div>
     <div class="kv"><span>Route 2 ends on</span><code>${fmtCurve(endB.curve)}   (j = ${jInvariant(endB.curve)})</code></div>
     <div class="kv result ${same ? 'ok' : 'bad'}">

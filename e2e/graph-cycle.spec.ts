@@ -50,3 +50,20 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
     .analyze();
   expect(violations).toEqual([]);
 });
+
+
+test('replay compares intermediate vertices in order on a full cycle', async ({ page }) => {
+  await page.goto('.');
+  await page.locator('#btn-step-a').click();
+  for (let step = 0; step < 27; step++) {
+    await page.locator('#btn-step-b').evaluate((button: HTMLButtonElement) => button.click());
+  }
+  await page.locator('#btn-commute').click();
+  const result = page.locator('#commute-output');
+  await expect(result).toContainText('different vertices at 27 intermediate steps');
+  await expect(result).toContainText('Order does not matter');
+  await page.locator('#btn-reset-walk').click();
+  await page.locator('#btn-commute').click();
+  await expect(result).toContainText('Nothing to swap');
+  await expect(result).not.toContainText('Order does not matter');
+});

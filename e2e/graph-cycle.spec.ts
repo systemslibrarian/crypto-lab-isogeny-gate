@@ -46,8 +46,15 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
   await expect(exhibit).toContainText(/about ten minutes on one core for SIKEp434/);
   await expect(exhibit).toContainText('entered NIST Round 4');
   await expect(exhibit).toContainText('CSIDH has separate security assumptions.');
+  const lessons = page.locator('#exhibit-5');
+  await expect(lessons).toContainText('conjectured that the leakage was safe');
+  await expect(lessons).toContainText('in 2020, two years before the SIDH break');
+  await expect(lessons.getByRole('link', { name: 'original SQIsign paper' })).toHaveAttribute(
+    'href', 'https://doi.org/10.1007/978-3-030-64837-4_3',
+  );
   const { violations } = await new AxeBuilder({ page })
     .include('#exhibit-4')
+    .include('#exhibit-5')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(violations).toEqual([]);

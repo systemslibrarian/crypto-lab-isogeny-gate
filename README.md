@@ -133,6 +133,8 @@ npm run dev
 The code walks in the positive rational directions of degrees 5 and 7 at p = 419. The canvas draws connections without arrowheads. Each implemented step moves forward in its chosen direction. To find a point for a step, the sampler tries an x-coordinate, tests whether the curve equation has a square root, and takes the root returned by the routine. It does not draw a fresh random sign for y. This sample locates the same rational
 kernel up to a choice of generator. It is unsuitable for cryptographic sampling.
 
+Graph walks can continue past the toy key range so students can see full cycles. The exchange and its action helpers require one integer exponent from 0 through 7 for each direction in this configuration.
+
 ## Why CSIDH, to tell SIDH's story?
 
 SIDH and CSIDH are cousins. SIDH had each party publish, alongside their curve,

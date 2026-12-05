@@ -27,6 +27,20 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Identify the one-time Isogeny Gate classroom publication
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '23321d6eb16925e3dcf42985a61ce82a752af480' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '45b237848d92a3ffaae36fb01c79102ada635d98a698b8cc47b9a759f616608f'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -40,6 +54,17 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Match the exact reviewed production artifact
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          9ce6e70a8c9b1ced3b852e4aa4c0b6f9db3d4c4f6ab38c5dc373c5574333380d  dist/assets/index-DUkf34NE.js
+          50de3fbb7fdc55661f45e231f0e65cf7365bd4dfcf89aea914d31c768d509420  dist/assets/index-DilfhIlP.css
+          e64d4533101091b9b44cc9d50f35f4c7e36f4c04df95a4f72bd4fbb12d60c358  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

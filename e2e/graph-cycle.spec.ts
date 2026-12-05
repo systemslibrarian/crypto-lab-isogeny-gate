@@ -13,6 +13,7 @@ test('the classroom walks return to the base vertex at their cycle lengths', asy
     await page.locator('#btn-reset-walk').click();
     const step = page.locator('#' + buttonId);
     await step.click();
+    await expect(output).toContainText('Inside the Exhibit 3 toy key range');
     const walk = output.locator('.kv').filter({ hasText: 'Walk (vertices)' }).locator('code');
     const [origin] = (await walk.innerText()).split(' → ');
     expect(origin).toBeTruthy();
@@ -24,6 +25,7 @@ test('the classroom walks return to the base vertex at their cycle lengths', asy
     await step.click();
     expect(await currentVertex()).toEqual(origin);
     await expect(output).toContainText(`${length} ℓ-isogenies from E₀`);
+    await expect(output).toContainText('Outside the Exhibit 3 toy key range');
   }
   const { violations } = await new AxeBuilder({ page })
     .include('#graph-output')

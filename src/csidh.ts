@@ -108,9 +108,22 @@ export function applyIsogenyStep(
 }
 
 /**
- * The class-group action: starting from `curve`, walk each ℓ-direction
- * `secret[i]` times. Order does not matter (the action is commutative), which
- * is exactly what makes the key exchange work.
+ * Require one bounded classroom key exponent for each configured direction.
+ */
+function checkToyKey(secret: Secret, params: CSIDHParams): void {
+  if (!Array.isArray(secret) || secret.length !== params.ells.length) {
+    throw new RangeError('Supply one exponent for each toy isogeny direction.');
+  }
+  for (const exponent of secret) {
+    if (!Number.isSafeInteger(exponent) || exponent < 0 || exponent > params.expBound) {
+      throw new RangeError(`Toy key exponents must be integers in [0, ${params.expBound}].`);
+    }
+  }
+}
+
+/**
+ * Apply a bounded toy key: starting from `curve`, walk each direction
+ * `secret[i]` times. The order leaves the endpoint curve class unchanged.
  */
 export function groupAction(
   curve: Curve,
@@ -118,6 +131,7 @@ export function groupAction(
   params: CSIDHParams = PARAMS,
   rand: () => number = Math.random
 ): Curve {
+  checkToyKey(secret, params);
   let result = curve;
   for (let i = 0; i < params.ells.length; i++) {
     for (let n = 0; n < secret[i]; n++) {
@@ -143,6 +157,7 @@ export function groupActionPath(
   params: CSIDHParams = PARAMS,
   rand: () => number = Math.random
 ): { curves: Curve[]; ells: number[] } {
+  checkToyKey(secret, params);
   const curves: Curve[] = [curve];
   const ells: number[] = [];
   let result = curve;

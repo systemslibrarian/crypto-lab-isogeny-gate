@@ -982,8 +982,14 @@ function renderGraph() {
 function updateWalkOutput() {
   const here = walk[walk.length - 1];
   const labels = walk.map((s) => graph.nodes[s.nodeId].label).join(' → ');
+  const i = exponents[ELL_A];
+  const j = exponents[ELL_B];
+  const keyRange = i <= PARAMS.expBound && j <= PARAMS.expBound
+    ? 'Inside the Exhibit 3 toy key range'
+    : 'Outside the Exhibit 3 toy key range';
   graphOutput.innerHTML = `
-    <div class="kv"><span>Exponent vector</span><code>[${exponents[ELL_A]}, ${exponents[ELL_B]}] = ${ELL_A}^${exponents[ELL_A]} · ${ELL_B}^${exponents[ELL_B]}  ← this is a secret</code></div>
+    <div class="kv"><span>Walk counts</span><code>[${i}, ${j}] = ${ELL_A}^${i} · ${ELL_B}^${j}</code></div>
+    <div class="kv"><span>${keyRange}</span><code>0–${PARAMS.expBound} steps in each direction</code></div>
     <div class="kv"><span>Current curve</span><code>${fmtCurve(here.curve)}   (j = ${jInvariant(here.curve)}, vertex ${graph.nodes[here.nodeId].label})</code></div>
     <div class="kv"><span>Walk (vertices)</span><code>${labels}</code></div>
     <div class="kv"><span>Steps taken</span><code>${walk.length - 1} ℓ-isogenies from E₀</code></div>`;

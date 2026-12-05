@@ -4,6 +4,7 @@ import {
   PARAMS,
   applyIsogenyStep,
   groupAction,
+  groupActionPath,
   keyExchange,
   keyGen,
   deriveShared,
@@ -12,6 +13,18 @@ import {
 } from './csidh';
 
 describe('group action', () => {
+  it('checks the bounded key vector before taking any steps', () => {
+    const unexpectedStep = () => { throw new Error('An invalid vector must not start a walk'); };
+    const invalidVectors = [[0], [0, 0, 0], [0, -1], [0, 1.5], [8, 0], [0, NaN], Array<number>(2)];
+    for (const action of [groupAction, groupActionPath]) {
+      for (const vector of invalidVectors) {
+        expect(() => action(PARAMS.E0, vector, PARAMS, unexpectedStep)).toThrow(RangeError);
+      }
+    }
+    expect(groupAction(PARAMS.E0, [0, 0])).toEqual(PARAMS.E0);
+    expect(groupActionPath(PARAMS.E0, [0, 0])).toEqual({ curves: [PARAMS.E0], ells: [] });
+  });
+
   it('applyIsogenyStep is deterministic up to isomorphism', () => {
     for (const ell of PARAMS.ells) {
       const a = applyIsogenyStep(PARAMS.E0, ell);

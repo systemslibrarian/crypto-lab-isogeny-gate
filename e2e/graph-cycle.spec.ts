@@ -27,6 +27,7 @@ test('edited exponents leave the completed exchange visible with a draft notice'
   const draft = page.locator('#secret-draft');
   const initial = await summary.innerText();
   await expect(draft).toBeEmpty();
+  await expect(summary.getByText('both parties agree', { exact: false })).toContainText('j = 0');
   await page.locator('#in-alice-a').fill('1');
   await expect(draft).toHaveAttribute('role', 'status');
   await expect(draft).toContainText('last completed exchange');
@@ -110,4 +111,20 @@ test('replay compares intermediate vertices in order on a full cycle', async ({ 
   await page.locator('#btn-commute').click();
   await expect(result).toContainText('Nothing to swap');
   await expect(result).not.toContainText('Order does not matter');
+});
+
+
+test('the agreement glossary distinguishes the curve class from a derived key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const exchange = page.locator('#exhibit-3');
+  const commutes = exchange.locator('button[data-term="commutes"]');
+  await commutes.press('Enter');
+  const glossary = page.getByRole('tooltip');
+  await expect(glossary).toContainText('same curve class over GF(419)');
+  await expect(glossary).toContainText('encode the shared class and derive a key');
+  await expect(commutes).toHaveAccessibleDescription(/This lesson stops at agreement on the class/);
+  const { violations } = await new AxeBuilder({ page }).include('#gloss-popover')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });

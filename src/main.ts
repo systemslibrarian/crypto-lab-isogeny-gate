@@ -479,11 +479,11 @@ const GLOSSARY: Record<string, string> = {
   'expander':
     'An expander graph has many connections leaving each small set of vertices. For a suitable random walk, this helps the endpoint distribution approach equilibrium. The distribution after a few steps can still depend on the starting vertex.',
   'exponent-vector':
-    'exponent vector: how many steps of each colour (ℓ) you took, e.g. [3, 2] = three 5-isogenies then two 7-isogenies. In CSIDH this vector IS the secret key.',
+    'exponent vector: a count for each direction. In this lab [3, 2] means three 5-isogeny steps and two 7-isogeny steps in either order. Reference CSIDH uses signed exponents.',
   'group-action':
-    'class-group action: a fixed set of reversible "moves" (one per ℓ) that act on curves. Applying a move commutes with every other, which is exactly what the key exchange needs.',
+    'class-group action: reversible moves on curve classes. The actions commute, so any order of the same moves gives the same class. This graph implements only the positive move for each displayed degree.',
   'commutes':
-    'commutes: order does not matter. Alice-then-Bob lands on the same curve as Bob-then-Alice. That shared landing point is the secret both compute without ever meeting.',
+    'commutes: applying Alice’s move then Bob’s gives the same curve class over GF(419) as applying Bob’s then Alice’s. A protocol would encode the shared class and derive a key. This lesson stops at agreement on the class.',
   'torsion':
     'torsion points: points of small fixed order on the curve. SIDH published the images of specific torsion points under each secret isogeny — extra data CSIDH never reveals.',
   'abelian-surface':

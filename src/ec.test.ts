@@ -104,11 +104,23 @@ describe('isomorphism', () => {
   });
 
   it('distinguishes a quadratic twist (non-residue scaling)', () => {
-    // Scaling by a non-residue u with a=0 gives a non-isomorphic curve.
-    const twist: Curve = { a: 0n, b: (E0.b * 3n) % 419n, p: 419n };
-    // b → u⁶ b is isomorphic; an arbitrary scaling generally is not.
-    // Just assert the relation is symmetric and reflexive here:
-    expect(isIsomorphic(E0, twist)).toBe(isIsomorphic(twist, E0));
+    // 2 is a nonsquare modulo 419. Twisting by 2 multiplies b by 2³.
+    const twist: Curve = { ...E0, b: 8n };
+    expect(jInvariant(twist)).toBe(jInvariant(E0));
+    expect(isIsomorphic(E0, twist)).toBe(false);
+  });
+
+  it('keeps the j = 52 classes distinct even though the quadratic twist is trivial', () => {
+    const curve: Curve = { a: 1n, b: 0n, p: 419n };
+    const distinct: Curve = { ...curve, a: 2n };
+    const quadraticTwist: Curve = { ...curve, a: 4n };
+
+    for (const representative of [curve, distinct, quadraticTwist]) {
+      expect(jInvariant(representative)).toBe(52n);
+      expect(countPoints(representative)).toBe(420n);
+    }
+    expect(isIsomorphic(curve, distinct)).toBe(false);
+    expect(isIsomorphic(curve, quadraticTwist)).toBe(true);
   });
 });
 

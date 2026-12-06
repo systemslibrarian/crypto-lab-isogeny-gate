@@ -1,6 +1,41 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the graph labels identify shared j values without assigning a twist type', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const note = page.locator('#curve-class-note');
+  await expect(note).toContainText('0 and 0′');
+  await expect(note).toContainText('both have j = 52 and are distinct classes');
+  await expect(note).toContainText('is isomorphic to the original curve');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#curve-class-note')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});
+
+test('edited exponents leave the completed exchange visible with a draft notice', async ({ page }) => {
+  await page.goto('.');
+  await page.locator('#in-alice-a').fill('0');
+  await page.locator('#in-alice-b').fill('0');
+  await page.locator('#in-bob-a').fill('0');
+  await page.locator('#in-bob-b').fill('0');
+  const run = page.getByRole('button', { name: 'Run the exchange with these secrets' });
+  await run.click();
+  const summary = page.locator('#sidh-output');
+  const draft = page.locator('#secret-draft');
+  const initial = await summary.innerText();
+  await expect(draft).toBeEmpty();
+  await page.locator('#in-alice-a').fill('1');
+  await expect(draft).toHaveAttribute('role', 'status');
+  await expect(draft).toContainText('last completed exchange');
+  expect(await summary.innerText()).toBe(initial);
+  await run.click();
+  await expect(draft).toBeEmpty();
+  await expect(summary.locator('.kv').filter({ hasText: 'Alice secret' })).toContainText('[1, 0]');
+});
+
 test('the classroom walks return to the base vertex at their cycle lengths', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');

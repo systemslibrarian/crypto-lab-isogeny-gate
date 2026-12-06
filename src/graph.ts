@@ -2,14 +2,10 @@
  * The isogeny graph the toy CSIDH group action actually moves in.
  *
  * A vertex is one curve *up to GF(p)-isomorphism* — which is the object the
- * class-group action permutes — not one j-invariant. The distinction matters:
- * a curve and its quadratic twist share a j-invariant but are different curves,
- * and an ℓ-isogeny takes them to different places. Keying vertices by j would
- * merge those two states, and a walk stepping from a merged vertex's stored
- * representative would silently jump onto the wrong curve. It would then fail to
- * commute, which is the one property the whole scheme rests on. So vertices here
- * are isomorphism classes; the j-invariant is only the *label* drawn on them, and
- * the two classes sharing a j are distinguished by a prime mark (e.g. 0 and 0′).
+ * class-group action permutes. Distinct classes can share a j-invariant, so
+ * keying vertices by j would lose which class a walk actually reached. The
+ * j-invariant supplies the label, with prime marks for further classes sharing
+ * that value (e.g. 0 and 0′).
  *
  * Edges are ℓ-isogenies (one colour per ℓ), each computed by the same Vélu
  * routine the key exchange uses, so this is precisely the graph the CSIDH group
@@ -28,7 +24,7 @@ export interface GraphNode {
   j: bigint;
   /**
    * What is drawn inside the vertex: the j-invariant, with a prime mark for each
-   * further class sharing that j (its quadratic twist). Distinct vertices always
+   * further class sharing that j. Distinct vertices always
    * get distinct labels.
    */
   label: string;
@@ -246,7 +242,7 @@ export interface GraphModel {
   vertices: number;
   /** How many distinct j-invariants those vertices carry. */
   distinctJs: number;
-  /** How many vertices share their j with another vertex (twist pairs). */
+  /** How many vertices share their j with another vertex. */
   twinned: number;
   /** ℓ values that are drawn. */
   ells: number[];
@@ -438,8 +434,7 @@ export function drawIsogenyGraph(
       ctx.stroke();
     }
 
-    // The label is the j-invariant, primed for the twist sharing that j — two
-    // vertices with the same j are different curves, so they must read as such.
+    // Prime marks distinguish classes whose j-invariant is the same.
     ctx.fillStyle = colors.nodeText;
     ctx.font = `bold ${labelPx}px ui-monospace, monospace`;
     ctx.textAlign = 'center';

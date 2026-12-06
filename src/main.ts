@@ -187,13 +187,16 @@ app.innerHTML = `
           other half live only in <span class="m">GF(${PARAMS.p}²)</span>, where this
           demo never goes.)
         </li>
-        <li>
+        <li id="curve-class-note">
           A vertex is one curve up to <span class="m">GF(${PARAMS.p})</span>-isomorphism,
-          not one <span class="m">j</span>-invariant. A curve and its quadratic
-          twist share a <span class="m">j</span> but are different vertices; the
-          twin is marked with a prime (<span class="m">0</span> and
-          <span class="m">0′</span>). Merging them would be tidier and would make
-          the walk above stop commuting.
+          and its label is its <span class="m">j</span>-invariant. A prime marks
+          another class with the same <span class="m">j</span>, for example 0 and 0′.
+          Those two classes are quadratic twists. The prime itself says only
+          that the classes share a label value. Over <span class="m">GF(419)</span>,
+          <span class="m">y² = x³ + x</span> and <span class="m">y² = x³ + 2x</span>
+          both have <span class="m">j = 52</span> and are distinct classes, while
+          the quadratic twist of <span class="m">y² = x³ + x</span> is isomorphic
+          to the original curve over this field.
         </li>
         <li>
           ℓ = 3 also divides <span class="m">p + 1</span> and is omitted. It
@@ -270,6 +273,7 @@ app.innerHTML = `
           <button id="btn-random-secrets" type="button" class="btn-secondary">Randomise both</button>
         </div>
         <p id="secret-error" class="secret-error" role="alert"></p>
+        <p id="secret-draft" class="secret-picker-note" role="status"></p>
       </fieldset>
       <div class="controls">
         <button id="btn-run-sidh" type="button">Animate the key exchange</button>
@@ -467,7 +471,7 @@ function animate(
 
 const GLOSSARY: Record<string, string> = {
   'j-invariant':
-    'j-invariant: a fingerprint number for a curve. Over an algebraically closed field it pins the curve down exactly, but over GF(p) two curves — a curve and its quadratic twist — can share a j and still not be isomorphic. They are drawn here as separate vertices with the same number, the twin marked with a prime (0 and 0′), because an isogeny sends them to different places.',
+    'j-invariant: a value that identifies a curve up to isomorphism over an algebraic closure. Over GF(p), distinct classes can have the same j. The graph marks further classes with a prime, for example 0 and 0′.',
   'homomorphism':
     'group homomorphism: a map that respects addition — φ(P + Q) = φ(P) + φ(Q), and φ(identity) = identity. The isogeny is one, which is why the group structure survives the hop.',
   'preserved':
@@ -1186,7 +1190,7 @@ function renderSelfCheck() {
   const c = runSelfCheck();
   const ok = (pass: boolean) => (pass ? '✓' : '✗');
   graphModelOut.innerHTML = `
-    <div class="kv"><span>Vertices drawn</span><code>${c.vertices} curves up to isomorphism, carrying ${c.distinctJs} distinct j-invariants — ${c.twinned} of the vertices come in twist pairs that share a j</code></div>
+    <div class="kv"><span>Vertices drawn</span><code>${c.vertices} curves up to isomorphism, carrying ${c.distinctJs} distinct j-invariants. ${c.twinned} vertices share their j-invariant with another vertex.</code></div>
     <div class="kv"><span>All supersingular?</span><code>${ok(c.allSupersingular)} #E = p + 1 for every vertex</code></div>
     <div class="kv result ${c.walkAgrees === c.vectors ? 'ok' : 'bad'}">
       <span>Walk = group action</span>
@@ -1289,6 +1293,14 @@ const secretInputs = {
   ],
 };
 const secretError = document.getElementById('secret-error') as HTMLParagraphElement;
+const secretDraft = document.getElementById('secret-draft') as HTMLParagraphElement;
+
+for (const input of [...secretInputs.alice, ...secretInputs.bob]) {
+  input.addEventListener('input', () => {
+    secretError.textContent = '';
+    secretDraft.textContent = 'The result below is from the last completed exchange. Run the exchange to apply your edits.';
+  });
+}
 
 function sameSecret(a: Secret, b: Secret): boolean {
   return a.length === b.length && a.every((e, i) => e === b[i]);
@@ -1339,6 +1351,7 @@ function renderExchangeSummary(r: typeof exchange) {
   // in the one function that renders the exchange, is what makes it impossible
   // for the inputs and the summary to name different Alices.
   syncSecretInputs(r);
+  secretDraft.textContent = '';
 
   const cls = collisionClass(r.alice.secret);
   const isFirst = cls.predicted.every((e, i) => e === r.alice.secret[i]);
@@ -1454,6 +1467,7 @@ document.getElementById('btn-use-secrets')!.addEventListener('click', () => {
   // number sat in the box beside it.
   if (typeof alice === 'string' || typeof bob === 'string') {
     const reason = typeof alice === 'string' ? alice : bob;
+    secretDraft.textContent = '';
     secretError.textContent = `${reason} The result below is from the last completed exchange.`;
     return;
   }

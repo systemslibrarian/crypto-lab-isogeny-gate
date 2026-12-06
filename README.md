@@ -67,9 +67,11 @@ Five interactive exhibits:
    the identity, and a preserved addition `φ(P+Q) = φ(P)+φ(Q)` is verified live —
    so "group homomorphism" is shown, not asserted.
 2. **The isogeny graph** — Every curve reachable from `E₀` over `GF(419)` by the
-   ℓ-isogenies this demo uses, one vertex per curve *up to isomorphism* (a curve
-   and its quadratic twist share a `j` and are separate vertices, the twin
-   primed). **Build a walk one edge at a time** with `+1 ℓ-isogeny` buttons —
+   ℓ-isogenies this demo uses, one vertex per class over GF(419). Further classes
+   sharing a `j` get prime marks. The labels 0 and 0′ do represent quadratic
+   twists. At `j = 52`, the curves `y² = x³ + x` and `y² = x³ + 2x` represent
+   distinct classes, while a quadratic twist of the first remains in its own
+   class. **Build a walk one edge at a time** with `+1 ℓ-isogeny` buttons —
    every step is taken from the curve you are actually standing on — and watch
    the toy exponent vector assemble; or walk a
    genuine random path. Then **spend that vector in both ℓ orders** and watch two

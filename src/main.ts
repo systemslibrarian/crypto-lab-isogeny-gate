@@ -243,7 +243,7 @@ app.innerHTML = `
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-kex" width="640" height="520"
-          role="img" aria-label="Alice's and Bob's key-exchange walks animated on the isogeny graph, converging on a single shared curve-class vertex"></canvas>
+          role="img" aria-label="Toy key-exchange walks on the isogeny graph"></canvas>
       </div>
       <p class="legend" id="kex-legend"></p>
       <fieldset class="secret-picker">
@@ -1232,15 +1232,28 @@ function nodePathFor(startCurve: Curve, secret: Secret): number[] {
   return curves.map((c) => nodeIdForCurve(graph, c));
 }
 
-function drawKex(overlays: OverlayPath[], sharedId: number | null) {
+type ExchangeOverlay = Omit<OverlayPath, 'color'> & { walker: 'alice' | 'bob' };
+let exchangeFrame: { overlays: ExchangeOverlay[]; sharedId: number | null } = { overlays: [], sharedId: null };
+
+function paintExchangeGraph() {
+  const { overlays, sharedId } = exchangeFrame;
   const marks = sharedId !== null
     ? [{ id: sharedId, color: cssVar('--c-shared'), label: 'shared curve class' }]
     : [];
+  const description = sharedId === null
+    ? 'Toy key-exchange walks on the isogeny graph'
+    : `Toy key-exchange walks agree at curve-class vertex ${graph.nodes[sharedId].label}`;
+  canvasKex.setAttribute('aria-label', description);
   drawIsogenyGraph(canvasKex, graph, graphColors(), {
     startId: 0,
-    overlays,
+    overlays: overlays.map(({ walker, ...path }) => ({ ...path, color: cssVar(`--c-${walker}`) })),
     markNodes: marks,
   });
+}
+
+function drawKex(overlays: ExchangeOverlay[], sharedId: number | null) {
+  exchangeFrame = { overlays, sharedId };
+  paintExchangeGraph();
 }
 
 /**
@@ -1384,10 +1397,6 @@ function renderExchangeSummary(r: typeof exchange) {
   `;
 }
 
-// Show it immediately, so the numbers exhibit 4 attacks are on screen before the
-// attack runs, whichever button the reader presses first.
-renderExchangeSummary(exchange);
-
 /**
  * Put `next` on screen: it becomes *the* exchange, exhibit 4's stale attack on
  * the previous one is cleared, the four walks animate, and the summary re-renders.
@@ -1397,7 +1406,7 @@ renderExchangeSummary(exchange);
  * and attacked by exactly the same code as a random one. There is no second path
  * that could show them different things.
  */
-function showExchange(next: typeof exchange) {
+function showExchange(next: typeof exchange, animateWalk = true) {
   cancelKexAnim();
   exchange = next;
   const r = exchange;
@@ -1410,46 +1419,30 @@ function showExchange(next: typeof exchange) {
   const bobShared = nodePathFor(r.alice.publicCurve, r.bob.secret); // Bob re-walks from Alice's curve
   const sharedId = r.agree ? aliceShared[aliceShared.length - 1] : null;
 
-  const cAlice = cssVar('--c-alice');
-  const cBob = cssVar('--c-bob');
+  const outbound: ExchangeOverlay[] = [
+    { nodes: alicePub, walker: 'alice' },
+    { nodes: bobPub, walker: 'bob' },
+  ];
+  const returns: ExchangeOverlay[] = [
+    { nodes: aliceShared, walker: 'alice', dashed: true },
+    { nodes: bobShared, walker: 'bob', dashed: true },
+  ];
+  const completed = [...outbound, ...returns];
 
-  const outSteps = Math.max(alicePub.length, bobPub.length) - 1;
-  const reSteps = Math.max(aliceShared.length, bobShared.length) - 1;
-
-  // Phase 1: both walk out from E₀. Phase 2: both re-walk (dashed) and converge.
-  cancelKexAnim = animate(1400, (t) => {
-    const p = t * outSteps;
-    drawKex(
-      [
-        { nodes: alicePub, color: cAlice, progress: p },
-        { nodes: bobPub, color: cBob, progress: p },
-      ],
-      null
-    );
-  }, () => {
+  if (!animateWalk) {
+    drawKex(completed, sharedId);
+  } else {
+    const outSteps = Math.max(alicePub.length, bobPub.length) - 1;
+    const reSteps = Math.max(aliceShared.length, bobShared.length) - 1;
     cancelKexAnim = animate(1400, (t) => {
-      const p = t * reSteps;
-      drawKex(
-        [
-          { nodes: alicePub, color: cAlice },
-          { nodes: bobPub, color: cBob },
-          { nodes: aliceShared, color: cAlice, dashed: true, progress: p },
-          { nodes: bobShared, color: cBob, dashed: true, progress: p },
-        ],
-        t >= 1 ? sharedId : null
-      );
+      drawKex(outbound.map((path) => ({ ...path, progress: t * outSteps })), null);
     }, () => {
-      drawKex(
-        [
-          { nodes: alicePub, color: cAlice },
-          { nodes: bobPub, color: cBob },
-          { nodes: aliceShared, color: cAlice, dashed: true },
-          { nodes: bobShared, color: cBob, dashed: true },
-        ],
-        sharedId
-      );
+      cancelKexAnim = animate(1400, (t) => {
+        drawKex([...outbound, ...returns.map((path) => ({ ...path, progress: t * reSteps }))],
+          t >= 1 ? sharedId : null);
+      }, () => drawKex(completed, sharedId));
     });
-  });
+  }
 
   renderExchangeSummary(r);
 }
@@ -1664,13 +1657,12 @@ document.getElementById('btn-run-attack')!.addEventListener('click', () => {
 function renderAll() {
   renderIsogeny();
   renderGraph();
-  // Redraw the static/last-state canvases in the current theme. The kex canvas
-  // is animation-only, so a bare graph is fine until the button is pressed again.
-  drawKex([], null);
+  paintExchangeGraph();
   drawKeyspace(0, null);
   hideGloss();
 }
 
+showExchange(exchange, false);
 renderAll();
 
 new MutationObserver(renderAll).observe(htmlEl, {
@@ -1681,7 +1673,7 @@ new MutationObserver(renderAll).observe(htmlEl, {
 window.addEventListener('resize', () => {
   renderIsogeny();
   renderGraph();
-  drawKex([], null);
+  paintExchangeGraph();
   drawKeyspace(0, null);
   hideGloss();
 });

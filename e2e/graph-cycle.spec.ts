@@ -128,3 +128,20 @@ test('the agreement glossary distinguishes the curve class from a derived key', 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('redrawing the exchange graph preserves the completed walks and their accessible result', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('.');
+  const graph = page.locator('#canvas-kex');
+  await expect(graph).toHaveAccessibleName(/agree at curve-class vertex/);
+  for (const [id, value] of [
+    ['in-alice-a', '1'], ['in-alice-b', '0'], ['in-bob-a', '0'], ['in-bob-b', '1'],
+  ] as const) {
+    await page.locator('#' + id).fill(value);
+  }
+  await page.getByRole('button', { name: 'Run the exchange with these secrets' }).click();
+  const pixels = await graph.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await expect(graph).toHaveAccessibleName(/agree at curve-class vertex/);
+  expect(await graph.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).toBe(pixels);
+});

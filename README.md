@@ -62,8 +62,8 @@ assumed — so a newcomer has an on-ramp while the real mathematics is untouched
 Five interactive exhibits:
 
 1. **What is an isogeny?** — Computes a real ℓ-isogeny with Vélu's formulas and
-   **animates the map itself**: every domain point travels to its image `φ(P)`
-   (via a real Vélu point-evaluation), the kernel subgroup visibly collapses to
+   **animates the map itself**: every affine point over GF(419) travels to its image `φ(P)`
+   (via a real Vélu point-evaluation). The result counts distinct rational images including the identity. The kernel subgroup visibly collapses to
    the identity, and a preserved addition `φ(P+Q) = φ(P)+φ(Q)` is verified live —
    so "group homomorphism" is shown, not asserted.
 2. **The isogeny graph** — Every curve reachable from `E₀` over `GF(419)` by the

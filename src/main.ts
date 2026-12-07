@@ -98,8 +98,9 @@ app.innerHTML = `
       <p>
         The static picture of two point clouds hides what <span class="m">φ</span>
         actually <em>does</em>. Press <strong>Animate the map</strong> to watch each
-        point of <span class="m">E₀</span> travel to its image
-        <span class="m">φ(P)</span> on <span class="m">E′</span>. Two things to
+        affine point of <span class="m">E₀</span> over <span class="m">GF(${PARAMS.p})</span>
+        travel to its image <span class="m">φ(P)</span> on <span class="m">E′</span>.
+        The identity also maps to the identity. Two things to
         watch: the <span class="swatch-inline swatch-kernel"></span>
         <strong>kernel</strong> points all collapse onto a single spot — the
         identity — and a
@@ -110,7 +111,7 @@ app.innerHTML = `
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-isogeny" width="640" height="360"
-          role="img" aria-label="Animation of a real isogeny mapping each point of the domain curve to its image on the codomain curve, with the kernel collapsing to the identity and one preserved point addition"></canvas>
+          role="img" aria-label="Isogeny animation of affine points over GF(${PARAMS.p}), including the affine kernel points and one preserved point addition"></canvas>
       </div>
       <div class="controls">
         <button id="btn-run-isogeny" type="button">Animate the map φ</button>
@@ -887,9 +888,13 @@ function runIsogenyAnimation() {
   // image really is the identity (veluEvaluate returns null), and O itself maps
   // to O. Counted from the images the animation actually draws.
   const collapsed = kernelMoves.filter((m) => m.img === null).length;
+  const identityImage = veluEvaluate(PARAMS.E0, scene.kernelGen, scene.ell, null);
   const kernelCollapses =
+    kernelCount + 1 === scene.ell &&
     collapsed === kernelCount &&
-    veluEvaluate(PARAMS.E0, scene.kernelGen, scene.ell, null) === null;
+    identityImage === null;
+  const imageCount = new Set([identityImage, ...scene.moves.map(({ img }) => img)].map(fmtPoint)).size;
+  const codomainCount = countPoints(c);
   isogenyOutput.innerHTML = `
     <div class="kv"><span>Domain</span><code>E₀: ${fmtCurve(PARAMS.E0)}</code></div>
     <div class="kv"><span>Codomain</span><code>E′: ${fmtCurve(c)}</code></div>
@@ -899,7 +904,7 @@ function runIsogenyAnimation() {
       <code>${
         kernelCollapses
           ? `✓ ⟨K⟩ has ${scene.ell} points — the ${kernelCount} affine ones drawn here, plus O — and all ${scene.ell} evaluate to O under φ (checked)`
-          : `✗ only ${collapsed} of the ${kernelCount} affine kernel points evaluated to O (this should never happen)`
+          : `✗ kernel check failed: ${collapsed} of ${kernelCount} displayed affine kernel points evaluated to O`
       }</code>
     </div>
     <div class="kv"><span>Preserved addition</span><code>P = ${fmtPoint(scene.P)}, Q = ${fmtPoint(scene.Q)}, P+Q = ${fmtPoint(scene.PQ)}  (on E₀)</code></div>
@@ -912,7 +917,8 @@ function runIsogenyAnimation() {
           : `✗ φ(P+Q) = ${fmtPoint(scene.imgPQ)} but φ(P)+φ(Q) = ${fmtPoint(scene.sumOfImages)} — φ is not a homomorphism here (this should never happen)`
       }</code>
     </div>
-    <div class="kv"><span>Point count</span><code>#E₀ = ${countPoints(PARAMS.E0)},  #E′ = ${countPoints(c)}  (both = p+1)</code></div>
+    <div class="kv"><span>Rational point counts</span><code>#E₀ = ${countPoints(PARAMS.E0)},  #E′ = ${codomainCount}, including the identities</code></div>
+    <div class="kv" id="isogeny-image-count"><span>Rational image</span><code>${imageCount} of ${codomainCount} codomain points occur as images of domain points over GF(${PARAMS.p}), including O.</code></div>
     <div class="kv"><span>Codomain supersingular?</span><code>${ss ? '✓ yes' : '✗ no'}</code></div>
   `;
   btnReplayIsog.hidden = false;

@@ -158,7 +158,7 @@ app.innerHTML = `
         Take your exponent vector and spend it twice from
         <span class="m">E₀</span>: all the ${ELL_A}-steps first, then all the
         ${ELL_B}-steps, then the other way round. Compare the vertices at each
-        step: the routes can visit the same set of curves in different orders.
+        step. The intermediate curves can differ.
         They finish on the same vertex. That is the
         <button type="button" class="gloss" data-term="commutes">commutativity</button>
         the next exhibit's key exchange is built on, and it is checked here rather
@@ -316,11 +316,11 @@ app.innerHTML = `
         exploiting published torsion images (above).
       </p>
       <p>
-        One honest wrinkle: those
-        <span class="m">${(PARAMS.expBound + 1) ** 2}</span> cells are not
-        ${(PARAMS.expBound + 1) ** 2} different keys. The exponents run past the
-        order of the group they act in, so many vectors land on the same curve —
-        the panel below reports how many distinct curves there really are. The
+        The <span class="m">${(PARAMS.expBound + 1) ** 2}</span> distinct exponent
+        vectors reach fewer public curve classes. Each exponent is shorter than
+        a full cycle in its own direction. The two directions act on the same set
+        of curve classes, so different combinations of steps can arrive at the
+        same class. The panel below counts those classes. The
         attacker therefore recovers <em>a</em> vector that reproduces Alice's
         public key, which is all they need; it is her literal secret only when
         hers happens to be the first such vector in the enumeration.

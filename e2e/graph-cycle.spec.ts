@@ -97,6 +97,9 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
   await expect(exhibit).toContainText(/about ten minutes on one core for SIKEp434/);
   await expect(exhibit).toContainText('entered NIST Round 4');
   await expect(exhibit).toContainText('CSIDH has separate security assumptions.');
+  await expect(exhibit).toContainText('Each exponent is shorter than a full cycle in its own direction.');
+  await expect(exhibit).toContainText('The two directions act on the same set of curve classes');
+  await expect(page.locator('#exhibit-2')).toContainText('The intermediate curves can differ.');
   const lessons = page.locator('#exhibit-5');
   await expect(lessons).toContainText('conjectured that the leakage was safe');
   await expect(lessons).toContainText('in 2020, two years before the SIDH break');

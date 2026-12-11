@@ -81,7 +81,7 @@ Five interactive exhibits:
    key space.
 3. **CSIDH-style toy agreement** — Alice and Bob re-walk from each other’s
    endpoints. The verdict checks the shared curve class over GF(419) and shows
-   its vertex label and `j`-invariant. The public endpoints report both values as well, because distinct classes can share `j`. External
+   its vertex label and `j`-invariant. The public endpoints report both values as well, because distinct classes can share `j`. Open **Paths from the last completed exchange** to read the vertex sequence for each of the four paths shown on the canvas. External
    public-key validation, authentication and key derivation are outside this model.
 4. **The gate: breaking it** — Shows the **key space as a grid** of candidate
    `(5^i, 7^j)` vectors and lights each cell as the search actually tests it —

@@ -280,6 +280,15 @@ app.innerHTML = `
         <button id="btn-run-sidh" type="button">Animate the key exchange</button>
       </div>
       <div id="sidh-output" class="output" aria-live="polite"></div>
+      <details id="exchange-paths">
+        <summary>Paths from the last completed exchange</summary>
+        <dl>
+          <dt>Alice’s public walk from E₀</dt><dd id="exchange-alice-public"></dd>
+          <dt>Bob’s public walk from E₀</dt><dd id="exchange-bob-public"></dd>
+          <dt>Alice’s re-walk from Bob’s public curve</dt><dd id="exchange-alice-shared"></dd>
+          <dt>Bob’s re-walk from Alice’s public curve</dt><dd id="exchange-bob-shared"></dd>
+        </dl>
+      </details>
     </section>
 
     <section id="exhibit-4" aria-labelledby="h1-4">
@@ -1434,6 +1443,14 @@ function showExchange(next: typeof exchange, animateWalk = true) {
     { nodes: bobShared, walker: 'bob', dashed: true },
   ];
   const completed = [...outbound, ...returns];
+  for (const [id, nodes] of [
+    ['exchange-alice-public', alicePub],
+    ['exchange-bob-public', bobPub],
+    ['exchange-alice-shared', aliceShared],
+    ['exchange-bob-shared', bobShared],
+  ] as const) {
+    document.getElementById(id)!.textContent = nodes.map((node) => graph.nodes[node].label).join(' → ');
+  }
 
   if (!animateWalk) {
     drawKex(completed, sharedId);

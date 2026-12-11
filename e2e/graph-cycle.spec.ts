@@ -202,3 +202,41 @@ test('redrawing the exchange graph preserves the completed walks and their acces
   await expect(graph).toHaveAccessibleName(/agree at curve-class vertex/);
   expect(await graph.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).toBe(pixels);
 });
+
+test('the four exchange routes can be read without the canvas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('.');
+  const disclosure = page.locator('#exchange-paths');
+  await disclosure.getByText('Paths from the last completed exchange').press('Enter');
+  const result = page.locator('#sidh-output .result');
+  const routes = disclosure.locator('dd');
+  await expect(routes).toHaveCount(4);
+  await expect(disclosure.locator('summary')).toBeFocused();
+
+  for (const [id, value] of [
+    ['in-alice-a', '1'], ['in-alice-b', '0'], ['in-bob-a', '0'], ['in-bob-b', '1'],
+  ] as const) {
+    await page.locator('#' + id).fill(value);
+  }
+  await page.getByRole('button', { name: 'Run the exchange with these secrets' }).press('Enter');
+  await expect(disclosure).toHaveJSProperty('open', true);
+  const paths = (await routes.allTextContents()).map(text => text.split(' → '));
+  expect(paths.map(path => path.length)).toEqual([2, 2, 2, 2]);
+  expect(paths[0][0]).toBe(paths[1][0]);
+  expect(paths[2][0]).toBe(paths[1][1]);
+  expect(paths[3][0]).toBe(paths[0][1]);
+  expect(paths[2][1]).toBe(paths[3][1]);
+  await expect(result).toContainText('vertex ' + paths[2][1]);
+
+  await page.locator('#in-alice-a').fill('0');
+  await expect(page.locator('#secret-draft')).toContainText('last completed exchange');
+  expect(await routes.allTextContents()).toEqual(paths.map(path => path.join(' → ')));
+  await page.getByRole('button', { name: 'Run the exchange with these secrets' }).press('Enter');
+  await expect(routes.nth(0)).toHaveText(paths[0][0]);
+  await expect(routes.nth(2)).toHaveText(paths[1][1]);
+
+  const { violations } = await new AxeBuilder({ page }).include('#exchange-paths')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});

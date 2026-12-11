@@ -52,6 +52,30 @@ test('edited exponents leave the completed exchange visible with a draft notice'
   await expect(summary.locator('.kv').filter({ hasText: 'Alice secret' })).toContainText('[1, 0]');
 });
 
+test('reset reports the base curve and clears the earlier route comparison', async ({ page }) => {
+  await page.goto('.');
+  const output = page.locator('#graph-output');
+  const reset = page.locator('#btn-reset-walk');
+  const alice = page.getByRole('group', { name: 'Alice', exact: true });
+  const bob = page.getByRole('group', { name: 'Bob', exact: true });
+  await page.locator('#btn-step-a').press('Enter');
+  await page.locator('#btn-step-b').press('Enter');
+  await expect(output).toContainText('[1, 1]');
+  await page.locator('#btn-commute').press('Enter');
+  await expect(page.locator('#commute-output')).toContainText('Order does not matter');
+  await reset.press('Enter');
+  await expect(reset).toBeFocused();
+  await expect(output).toContainText('[0, 0]');
+  await expect(output).toContainText('0 ℓ-isogenies from E₀');
+  await expect(output.locator('.kv').filter({ hasText: 'Current curve' })).toContainText('j = 0');
+  await expect(page.locator('#commute-output')).toBeEmpty();
+  await expect(alice.getByRole('spinbutton', { name: '5-isogenies' })).toBeVisible();
+  await expect(bob.getByRole('spinbutton', { name: '5-isogenies' })).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('#graph-output').include('.secret-picker')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the classroom walks return to the base vertex at their cycle lengths', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');

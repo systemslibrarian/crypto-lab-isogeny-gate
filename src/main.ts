@@ -255,15 +255,15 @@ app.innerHTML = `
           exponents you type go straight into the same Vélu arithmetic, and
           exhibit 4 then attacks <em>your</em> Alice.
         </p>
-        <div class="secret-row">
-          <span class="secret-who">Alice</span>
+        <div class="secret-row" role="group" aria-labelledby="exponent-party-alice">
+          <span class="secret-who" id="exponent-party-alice">Alice</span>
           <label for="in-alice-a">${ELL_A}-isogenies</label>
           <input id="in-alice-a" type="number" min="0" max="${PARAMS.expBound}" step="1" value="0" inputmode="numeric" />
           <label for="in-alice-b">${ELL_B}-isogenies</label>
           <input id="in-alice-b" type="number" min="0" max="${PARAMS.expBound}" step="1" value="0" inputmode="numeric" />
         </div>
-        <div class="secret-row">
-          <span class="secret-who">Bob</span>
+        <div class="secret-row" role="group" aria-labelledby="exponent-party-bob">
+          <span class="secret-who" id="exponent-party-bob">Bob</span>
           <label for="in-bob-a">${ELL_A}-isogenies</label>
           <input id="in-bob-a" type="number" min="0" max="${PARAMS.expBound}" step="1" value="0" inputmode="numeric" />
           <label for="in-bob-b">${ELL_B}-isogenies</label>
@@ -1028,7 +1028,7 @@ document.getElementById('btn-reset-walk')!.addEventListener('click', () => {
   exponents[ELL_A] = 0;
   exponents[ELL_B] = 0;
   renderGraph();
-  graphOutput.innerHTML = '';
+  updateWalkOutput();
 });
 
 document.getElementById('btn-random-walk')!.addEventListener('click', () => {

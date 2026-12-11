@@ -519,7 +519,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / exhibit 2 random walk`);
 
   await page.locator('#btn-reset-walk').click();
-  await expect(page.locator('#graph-output')).toBeEmpty();
+  await expect(page.locator('#graph-output')).toContainText('0 ℓ-isogenies from E₀');
+  await expect(page.locator('#commute-output')).toBeEmpty();
   await scan(page, `${theme} / exhibit 2 reset`);
 
   // --- Exhibit 3. The animated exchange first, then the two secret-picker

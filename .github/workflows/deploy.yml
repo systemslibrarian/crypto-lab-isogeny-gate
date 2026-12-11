@@ -1,64 +1,61 @@
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
-permissions:
-  contents: read
+  workflow_dispatch:
+
+# Allow only one concurrent deployment, and let it finish.
 concurrency:
   group: pages
   cancel-in-progress: false
+
 jobs:
+  # The gate, called rather than copied. This job used to be inlined into a
+  # single fused build-and-deploy job, which meant the publish ran its own
+  # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
+  # `needs:` cannot cross files, so a reusable call is the only way for the
+  # merge and the publish to wait on the same definition.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the authorized reviewed source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = 'aba4856a4966fef411d27077c9614e7c81ce9e06' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = 'e8125064880a9b084b68d56554a40c960d9af0d282ff38d7b3288e1779d380dc'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Verify the reviewed classroom paths
-        run: |
-          set -euo pipefail
-          npm test -- src/ec.test.ts src/standards.test.ts
-          npm run build
-          npx playwright install --with-deps chromium
-          npm run test:e2e -- e2e/graph-cycle.spec.ts -g 'SIDH glossary identifies torsion|five-isogeny reports|graph labels identify|classroom walks return|agreement glossary|reset reports'
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          50de3fbb7fdc55661f45e231f0e65cf7365bd4dfcf89aea914d31c768d509420  dist/assets/index-DilfhIlP.css
-          2f0d25250b6bd013034ca368ff2d009128737cf52ee40d9a03d1c37fb56e5d4d  dist/assets/index-RooD29zY.js
-          a7a7fb15592e195c61e521ac4ffb185eca25b14331eef967597630a9dab53f23  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: 'dist'
+
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

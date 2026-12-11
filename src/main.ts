@@ -486,7 +486,7 @@ const GLOSSARY: Record<string, string> = {
   'commutes':
     'commutes: applying Alice’s move then Bob’s gives the same curve class over GF(419) as applying Bob’s then Alice’s. A protocol would encode the shared class and derive a key. This lesson stops at agreement on the class.',
   'torsion':
-    'torsion points: points of small fixed order on the curve. SIDH published the images of specific torsion points under each secret isogeny — extra data CSIDH never reveals.',
+    'Torsion points have finite order. The order of a point P is the smallest positive n with nP = O, the identity. Every curve point over a finite field has finite order. SIDH published images of selected torsion points. The original CSIDH public key carries the curve representative without those images.',
   'abelian-surface':
     'abelian surface: a two-dimensional generalisation of an elliptic curve. Castryck–Decru glued the SIDH curves into one of these, where the leaked torsion data becomes an exploitable structure.',
   'kani':

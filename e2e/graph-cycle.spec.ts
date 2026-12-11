@@ -156,6 +156,21 @@ test('replay compares intermediate vertices in order on a full cycle', async ({ 
 });
 
 
+test('the SIDH glossary identifies torsion by finite order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const button = page.locator('button[data-term="torsion"]');
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  await expect(page.getByRole('tooltip')).toContainText('smallest positive n with nP = O');
+  await expect(button).toHaveAccessibleDescription(/Every curve point over a finite field has finite order/);
+  const { violations } = await new AxeBuilder({ page }).include('#gloss-popover')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+});
+
 test('the agreement glossary distinguishes the curve class from a derived key', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');

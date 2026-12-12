@@ -4,11 +4,12 @@
 
 A browser demo of **isogeny-based cryptography**: a real (but tiny) commutative
 isogeny key exchange, the supersingular isogeny graph it walks, and the story of
-the scheme that fell. Every number on the page is computed live with exact
-BigInt arithmetic over `GF(419)` — none of it is mocked.
+the scheme that fell. The browser computes the classroom curve arithmetic
+exactly over `GF(419)` with BigInt. Historical timings come from the cited experiments.
 
-Elliptic-curve isogenies are non-trivial maps between elliptic curves that
-preserve the group structure. They underpin a family of post-quantum proposals
+Elliptic-curve isogenies are nonconstant algebraic maps that preserve the group
+identity and addition. The identity map is a degree-one example. See
+[Sutherland, Lecture 24, §24.1](https://math.mit.edu/classes/18.782/2023sp/LectureNotes24.pdf#page=1). They underpin a family of post-quantum proposals
 whose security rests on the hardness of finding a path between two curves in a
 supersingular isogeny graph.
 
@@ -18,8 +19,9 @@ Weierstrass curves over GF(419). The [reference construction](https://research.t
 uses signed exponents and Montgomery representatives (p. 26). The exhibit uses this model to
 introduce the separate history of **SIDH**: proposed by Jao
 and De Feo at PQCrypto 2011, submitted to NIST as **SIKE** for round 1 in
-November 2017, and broken in minutes by the **Castryck–Decru attack** in July
-2022. The underlying scheme had stood for eleven years; its NIST candidacy lasted
+November 2017. The **Castryck–Decru attack** was announced in July 2022.
+Their [published implementation](https://doi.org/10.1007/978-3-031-30589-4_15)
+reports about ten minutes on one core for SIKEp434. The underlying scheme had stood for eleven years; its NIST candidacy lasted
 under five.
 
 ### What is real here, and what is not

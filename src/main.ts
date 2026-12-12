@@ -79,21 +79,23 @@ app.innerHTML = `
         a related one that keeps the addition working. Stringing hops together is a
         <strong>walk</strong>. In this exchange, two private walks lead both parties to the same curve class.
         This classroom graph is deliberately small enough to explore exhaustively. The five exhibits below build that up, then show how a cousin scheme
-        (SIDH) leaked just enough extra information to be broken. Every number is
-        computed live in your browser with exact arithmetic over
-        <span class="m">GF(${PARAMS.p})</span>; nothing is faked.
+        (SIDH) leaked just enough extra information to be broken. The browser
+        computes the classroom curve arithmetic exactly over
+        <span class="m">GF(${PARAMS.p})</span>. Historical timings come from the
+        cited experiments.
       </p>
     </section>
 
     <section id="exhibit-1" aria-labelledby="h1-1">
       <h2 id="h1-1">1 · What is an isogeny?</h2>
       <p>
-        An isogeny <span class="m">φ: E → E′</span> is a non-trivial map between
-        elliptic curves that is both a
+        An isogeny <span class="m">φ: E → E′</span> is a nonconstant algebraic map between
+        elliptic curves that is a
         <button type="button" class="gloss" data-term="homomorphism">group
-        homomorphism</button> and a rational map. It sends the identity to the
-        identity and respects point addition. Below, <span class="m">φ</span> is a
-        real ${ELL_A}-isogeny computed with Vélu's formulas from the base curve.
+        homomorphism</button>: it sends the identity to the identity and respects point
+        addition. The identity map on a curve is a degree-one isogeny.
+        Below, <span class="m">φ</span> is a ${ELL_A}-isogeny computed with Vélu's
+        formulas from the base curve.
       </p>
       <p>
         The static picture of two point clouds hides what <span class="m">φ</span>

@@ -240,3 +240,17 @@ test('the four exchange routes can be read without the canvas', async ({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('the introduction scopes exact arithmetic and includes degree-one isogenies', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  await expect(page.locator('#primer')).toContainText('computes the classroom curve arithmetic exactly over GF(419)');
+  await expect(page.locator('#primer')).toContainText('Historical timings come from the cited experiments.');
+  const definition = page.locator('#exhibit-1').getByText('The identity map on a curve is a degree-one isogeny.', { exact: false });
+  await expect(definition).toContainText('nonconstant algebraic map');
+  await expect(definition).toContainText('respects point addition');
+  await expect(definition).toContainText('5-isogeny computed with Vélu');
+  const scan = await new AxeBuilder({ page }).include('#primer').include('#exhibit-1')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

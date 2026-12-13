@@ -52,6 +52,35 @@ test('edited exponents leave the completed exchange visible with a draft notice'
   await expect(summary.locator('.kv').filter({ hasText: 'Alice secret' })).toContainText('[1, 0]');
 });
 
+test('agreement identifies zero-step choices and random exchanges', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  for (const id of ['in-alice-a', 'in-alice-b', 'in-bob-a', 'in-bob-b']) {
+    await page.locator('#' + id).fill('0');
+  }
+  const run = page.getByRole('button', { name: 'Run the exchange with these secrets' });
+  const result = page.locator('#sidh-output .result');
+  await run.press('Enter');
+  await expect(result).toContainText('No isogeny steps ran');
+  await expect(result).toContainText('j = 0 (vertex 0)');
+
+  await page.locator('#in-bob-b').fill('1');
+  await run.press('Enter');
+  await expect(result).toContainText('the other party’s public curve class');
+  const bobVertex = await page.locator('#exchange-bob-public').textContent();
+  expect(bobVertex).toContain(' → ');
+  await expect(result).toContainText(`(vertex ${bobVertex?.split(' → ').at(-1)})`);
+
+  await page.locator('#in-alice-a').fill('1');
+  await run.press('Enter');
+  await expect(result).toContainText('Both walks finish on the same curve-class vertex.');
+  await expect(result).not.toContainText('identity action');
+  await expect(page.getByRole('button', { name: 'Generate and animate a random exchange' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Randomise both and run exchange' })).toBeVisible();
+  await expect((await new AxeBuilder({ page }).include('#exhibit-3')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+});
+
 test('reset reports the base curve and clears the earlier route comparison', async ({ page }) => {
   await page.goto('.');
   const output = page.locator('#graph-output');

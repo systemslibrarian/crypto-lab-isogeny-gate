@@ -273,13 +273,13 @@ app.innerHTML = `
         </div>
         <div class="controls">
           <button id="btn-use-secrets" type="button">Run the exchange with these secrets</button>
-          <button id="btn-random-secrets" type="button" class="btn-secondary">Randomise both</button>
+          <button id="btn-random-secrets" type="button" class="btn-secondary">Randomise both and run exchange</button>
         </div>
         <p id="secret-error" class="secret-error" role="alert"></p>
         <p id="secret-draft" class="secret-picker-note" role="status"></p>
       </fieldset>
       <div class="controls">
-        <button id="btn-run-sidh" type="button">Animate the key exchange</button>
+        <button id="btn-run-sidh" type="button">Generate and animate a random exchange</button>
       </div>
       <div id="sidh-output" class="output" aria-live="polite"></div>
       <details id="exchange-paths">
@@ -1101,7 +1101,7 @@ document.getElementById('btn-commute')!.addEventListener('click', () => {
     <div class="kv"><span>Route 1 ends on</span><code>${fmtCurve(endA.curve)}   (j = ${jInvariant(endA.curve)})</code></div>
     <div class="kv"><span>Route 2 ends on</span><code>${fmtCurve(endB.curve)}   (j = ${jInvariant(endB.curve)})</code></div>
     <div class="kv result ${same ? 'ok' : 'bad'}">
-      <span>Same curve?</span>
+      <span>Same curve class?</span>
       <code>${same ? `✓ yes — both routes finish on vertex ${graph.nodes[endA.nodeId].label}. Order does not matter.` : '✗ no — the action failed to commute (this should never happen)'}</code>
     </div>`;
 });
@@ -1398,6 +1398,13 @@ function renderExchangeSummary(r: typeof exchange) {
   const vertexLabel = (curve: Curve) =>
     graph.nodes[nodeIdForCurve(graph, curve)]?.label ?? 'outside the displayed graph';
   const vertex = vertexLabel(r.aliceShared);
+  const aliceIdentity = r.alice.secret.every((exp) => exp === 0);
+  const bobIdentity = r.bob.secret.every((exp) => exp === 0);
+  const agreementDetail = aliceIdentity && bobIdentity
+    ? 'Both chose the identity action. No isogeny steps ran, so the shared curve stays at E₀.'
+    : aliceIdentity || bobIdentity
+      ? 'One party chose the identity action. The shared curve class is the other party’s public curve class.'
+      : 'Both walks finish on the same curve-class vertex.';
 
   sidhOutput.innerHTML = `
     <div class="kv"><span>Alice secret</span><code>[${r.alice.secret.join(', ')}]  =  ${fmtSecret(r.alice.secret)}</code></div>
@@ -1408,7 +1415,7 @@ function renderExchangeSummary(r: typeof exchange) {
     <div class="kv"><span>Bob re-walks</span><code>his secret from Alice's curve → j = ${jInvariant(r.bobShared)}</code></div>
     <div class="kv result ${r.agree ? 'ok' : 'bad'}">
       <span>Shared curve class</span>
-      <code>${r.agree ? `✓ both parties agree — the diamonds close on the same vertex: j = ${r.sharedInvariant} (vertex ${vertex})` : '✗ disagreement (should never happen)'}</code>
+      <code>${r.agree ? `✓ both parties agree. ${agreementDetail} j = ${r.sharedInvariant} (vertex ${vertex})` : '✗ disagreement (should never happen)'}</code>
     </div>
     <div class="kv"><span id="collision-label">Equivalent secrets</span><code id="collision-class">${collision}</code></div>
   `;

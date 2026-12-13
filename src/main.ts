@@ -319,7 +319,7 @@ app.innerHTML = `
         whole key space is brute-forceable. The grid below is the entire key space —
         one cell per candidate exponent vector <span class="m">(${ELL_A}<sup>i</sup>, ${ELL_B}<sup>j</sup>)</span>.
         Brute force tests each cell in turn, lighting it as it goes, until one
-        reproduces <em>the same Alice's</em> public curve as exhibit 3. This works
+        reproduces Alice’s public curve class from exhibit 3. This works
         <em>only</em> because the grid has just
         <span class="m">${(PARAMS.expBound + 1) ** 2}</span> cells; real CSIDH's grid
         is astronomically large. Note this is <strong>not</strong> the
@@ -334,7 +334,7 @@ app.innerHTML = `
         same class. The panel below counts those classes. The
         attacker therefore recovers <em>a</em> vector that reproduces Alice's
         public key, which is all they need; it is her literal secret only when
-        hers happens to be the first such vector in the enumeration.
+        hers happens to be the first such vector in the enumeration. The exact-match percentage is a grid average for a uniformly chosen classroom vector. A hand-picked vector has a definite match or mismatch.
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-keyspace" width="640" height="300"
@@ -1392,7 +1392,7 @@ function renderExchangeSummary(r: typeof exchange) {
       : `${cls.members.length} of the ${KEY_SPACE} exponent vectors reach this same curve: ${cls.members
           .map((m) => `[${m.join(', ')}]`)
           .join(', ')}. Exhibit 4 searches them in that order and stops at the first, so it will report [${cls.predicted.join(', ')}]${
-          isFirst ? ' — which is Alice&rsquo;s own vector' : ' — an equivalent key, not Alice&rsquo;s literal one'
+          isFirst ? ' — which is Alice&rsquo;s own vector' : ' — a different vector reaching Alice&rsquo;s public curve class'
         }`;
 
   const vertexLabel = (curve: Curve) =>
@@ -1645,11 +1645,12 @@ document.getElementById('btn-run-attack')!.addEventListener('click', () => {
     drawKeyspace(matchIdx + 1, matchIdx);
     attackOutput.innerHTML = `
       <div class="kv"><span>Target</span><code>Alice's public key from exhibit 3  —  j = ${targetJ}</code></div>
-      <div class="kv"><span>Key space</span><code>${vectors} candidate exponent vectors — but they reach only ${distinctCurves} distinct curves, so different vectors are the same key</code></div>
+      <div class="kv"><span>Key space</span><code>${vectors} candidate exponent vectors reach ${distinctCurves} distinct public curve classes. Distinct vectors can reach the same class.</code></div>
       <div class="kv"><span>Search</span><code>tested ${matchIdx + 1} before a match</code></div>
       <div class="kv"><span>Recovered secret</span><code>[${recovered.join(', ')}]  =  ${fmtSecret(recovered)}</code></div>
-      <div class="kv"><span>Alice's actual secret</span><code>[${original.join(', ')}]${matchesOriginal ? '  — the search returned exactly this' : `  — the search returned an equivalent vector instead. It reports the first vector reaching the curve, which is Alice's literal secret ${distinctCurves} times in ${vectors} (about ${exactOdds}%).`}</code></div>
-      <div class="kv"><span>Reproduces public key?</span><code>${isIsomorphic(reproduced, target) ? '✓ yes' : '✗ no'}</code></div>
+      <div class="kv"><span>Alice's actual secret</span><code>[${original.join(', ')}]${matchesOriginal ? '  — the search returned exactly this' : `  — the search returned an equivalent vector instead. The first vector for this class differs from Alice’s choice.`}</code></div>
+      <div class="kv"><span>Uniform-draw exact-match average</span><code>${distinctCurves} of ${vectors} classroom vectors (about ${exactOdds}%)</code></div>
+      <div class="kv"><span>Reproduces public curve class?</span><code>${isIsomorphic(reproduced, target) ? '✓ yes' : '✗ no'}</code></div>
       <div class="kv result bad">
         <span>Verdict</span>
         <code>✓ toy broken — ${matchesOriginal ? "Alice's exact secret recovered" : 'an equivalent working secret recovered, which derives the shared curve just as well'}</code>

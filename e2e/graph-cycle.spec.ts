@@ -152,6 +152,8 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
   await expect(exhibit).toContainText('CSIDH has separate security assumptions.');
   await expect(exhibit).toContainText('Each exponent is shorter than a full cycle in its own direction.');
   await expect(exhibit).toContainText('The two directions act on the same set of curve classes');
+  await expect(exhibit).toContainText('The exact-match percentage is a grid average for a uniformly chosen classroom vector.');
+  await expect(exhibit).toContainText('A hand-picked vector has a definite match or mismatch.');
   await expect(page.locator('#exhibit-2')).toContainText('The intermediate curves can differ.');
   const lessons = page.locator('#exhibit-5');
   await expect(lessons).toContainText('conjectured that the leakage was safe');

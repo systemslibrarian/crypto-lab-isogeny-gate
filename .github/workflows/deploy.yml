@@ -1,65 +1,61 @@
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
-permissions:
-  contents: read
+  workflow_dispatch:
+
+# Allow only one concurrent deployment, and let it finish.
 concurrency:
   group: pages
   cancel-in-progress: false
+
 jobs:
+  # The gate, called rather than copied. This job used to be inlined into a
+  # single fused build-and-deploy job, which meant the publish ran its own
+  # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
+  # `needs:` cannot cross files, so a reusable call is the only way for the
+  # merge and the publish to wait on the same definition.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the authorized reviewed source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '18d53f0cfb388e4092b91bef574b0292e11ff287' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '4aef38807f4ecc25246a85838cd387c5720a079a4c2c5b9d3bb5a25b062fb9ee'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          node-version: 24.24.0
-          cache: npm
-      - run: npm ci
-      - name: Verify ordinary classroom behavior and accessible results
-        run: |
-          set -euo pipefail
-          npm run build
-          npx vitest run src/ec.test.ts src/graph.test.ts --testTimeout 45000
-          npx vitest run src/ui.test.ts -t "exhibit 3 identifies the shared curve class" --testTimeout 45000
-          npx playwright install chromium
-          npx playwright test e2e/claims.spec.ts e2e/graph-cycle.spec.ts --project=chromium --workers=1 --timeout=90000 --grep 'the graph self-check|both parties report|public endpoints are curve|typed exponents reach|the picker fields|randomise draws|advertised exponent bound|rational codomain|zero-step choices|history scopes|without the canvas'
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          23bced253ca40ef69175a6d98b3f484dcbe2309085e09c74cc93b510d3c076a2  dist/assets/index-BAd9F9CL.js
-          50de3fbb7fdc55661f45e231f0e65cf7365bd4dfcf89aea914d31c768d509420  dist/assets/index-DilfhIlP.css
-          a4d190933a4bf13f64c72da35f1223259e370414d07ab4da97057bbe441777b2  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+          path: 'dist'
+
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

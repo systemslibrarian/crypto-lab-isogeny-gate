@@ -69,7 +69,10 @@ Five interactive exhibits:
    the identity, and a preserved addition `φ(P+Q) = φ(P)+φ(Q)` is verified live —
    so "group homomorphism" is shown, not asserted.
 2. **The isogeny graph** — Every curve reachable from `E₀` over `GF(419)` by the
-   ℓ-isogenies this demo uses, one vertex per class over GF(419). Further classes
+   ℓ-isogenies this demo uses, one vertex per isomorphism class over GF(419).
+   An invertible change of coordinates defined over GF(419) identifies curves in
+   the same class. The [finite-field isomorphism criterion](https://ocw.mit.edu/courses/18-783-elliptic-curves-fall-2025/mit18_783_f25_lec_s_13.pdf#page=9)
+   explains why two curves can share a `j` without being isomorphic over GF(419). Further classes
    sharing a `j` get prime marks. The labels 0 and 0′ do represent quadratic
    twists. At `j = 52`, the curves `y² = x³ + x` and `y² = x³ + 2x` represent
    distinct classes, while a quadratic twist of the first remains in its own

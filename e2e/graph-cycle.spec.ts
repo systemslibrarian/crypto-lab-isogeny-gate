@@ -32,6 +32,25 @@ test('the graph labels identify shared j values without assigning a twist type',
   expect(violations).toEqual([]);
 });
 
+test('the graph glossary distinguishes field isomorphism from the j label', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const graph = page.locator('#exhibit-2');
+  const isomorphism = graph.getByRole('button', { name: /^isomorphism\b/ });
+  const invariant = graph.getByRole('button', { name: /^j-invariant\b/ });
+  await isomorphism.press('Enter');
+  await expect(isomorphism).toHaveAccessibleDescription(/invertible algebraic change of coordinates using this field/);
+  const { violations } = await new AxeBuilder({ page }).include('#gloss-popover')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  await invariant.press('Enter');
+  await expect(isomorphism).toHaveAttribute('aria-expanded', 'false');
+  await expect(invariant).toHaveAccessibleDescription(/distinct classes can have the same j/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+});
+
 test('edited exponents leave the completed exchange visible with a draft notice', async ({ page }) => {
   await page.goto('.');
   await page.locator('#in-alice-a').fill('0');

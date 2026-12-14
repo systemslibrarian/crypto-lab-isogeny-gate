@@ -133,9 +133,10 @@ app.innerHTML = `
       <p>
         Supersingular curves over <span class="m">GF(${PARAMS.p})</span> form a
         graph: vertices are curves up to
-        <button type="button" class="gloss" data-term="j-invariant">isomorphism</button>
-        (each drawn with its <span class="m">j</span>-invariant), edges are
-        ℓ-isogenies. Some families of isogeny graphs have
+        <button type="button" class="gloss" data-term="isomorphism">isomorphism</button>
+        over <span class="m">GF(${PARAMS.p})</span>. Each vertex uses the curve’s
+        <button type="button" class="gloss" data-term="j-invariant"><span class="m">j</span>-invariant</button>
+        as part of its label. Edges are ℓ-isogenies. Some families of isogeny graphs have
         <button type="button" class="gloss" data-term="expander">expander</button>
         properties. This exhibit shows the curves reached by two chosen moves
         and does not measure how quickly a random walk mixes.
@@ -488,6 +489,8 @@ function animate(
  * ------------------------------------------------------------------ */
 
 const GLOSSARY: Record<string, string> = {
+  'isomorphism':
+    'Isomorphism over GF(419) means an invertible algebraic change of coordinates using this field. It preserves the identity and point addition. The graph gives one vertex to all curves related by such a change.',
   'j-invariant':
     'j-invariant: a value that identifies a curve up to isomorphism over an algebraic closure. Over GF(p), distinct classes can have the same j. The graph marks further classes with a prime, for example 0 and 0′.',
   'homomorphism':

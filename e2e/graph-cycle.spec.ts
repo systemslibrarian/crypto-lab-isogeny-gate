@@ -10,6 +10,7 @@ test('the five-isogeny reports its image among rational codomain points', async 
   await expect(output).toContainText('#E₀ = 420, #E′ = 420');
   await expect(page.locator('#isogeny-image-count')).toContainText('84 of 420 codomain points');
   await expect(page.locator('#isogeny-image-count')).toContainText('including O');
+  await expect(page.locator('#isogeny-image-count')).toContainText('Matches the prediction: 420 ÷ 5 = 84');
   await expect(page.getByRole('img', { name: /Isogeny animation of affine points over GF\(419\)/ })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include('#exhibit-1')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -19,6 +20,7 @@ test('the five-isogeny reports its image among rational codomain points', async 
 test('the graph labels identify shared j values without assigning a twist type', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');
+  await expect(page.getByRole('img', { name: /isogeny graph of curves reachable.*forward 5- and 7-isogeny steps/ })).toBeVisible();
   const note = page.locator('#curve-class-note');
   await expect(note).toContainText('0 and 0′');
   await expect(note).toContainText('both have j = 52 and are distinct classes');

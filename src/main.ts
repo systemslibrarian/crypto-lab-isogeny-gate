@@ -111,6 +111,12 @@ app.innerHTML = `
         <span class="m">φ(P) + φ(Q)</span>. That is what "structure-preserving map"
         means, shown rather than asserted.
       </p>
+      <p>
+        Predict the number of distinct images over <span class="m">GF(${PARAMS.p})</span>.
+        Points that differ by a kernel point have the same image. Divide the domain point count,
+        including the identity, by the kernel size. A codomain can have more rational points
+        than the image of the rational domain points.
+      </p>
       <div class="canvas-wrap">
         <canvas id="canvas-isogeny" width="640" height="360"
           role="img" aria-label="Isogeny animation of affine points over GF(${PARAMS.p}), including the affine kernel points and one preserved point addition"></canvas>
@@ -144,7 +150,7 @@ app.innerHTML = `
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-graph" width="640" height="520"
-          role="img" aria-label="The isogeny graph of every curve reachable from the base curve, with the walk you build step by step highlighted"></canvas>
+          role="img" aria-label="The isogeny graph of curves reachable from the base curve by forward ${ELL_A}- and ${ELL_B}-isogeny steps, with your walk highlighted"></canvas>
       </div>
       <p class="legend" id="graph-legend"></p>
       <div class="controls">
@@ -905,7 +911,11 @@ function runIsogenyAnimation() {
     collapsed === kernelCount &&
     identityImage === null;
   const imageCount = new Set([identityImage, ...scene.moves.map(({ img }) => img)].map(fmtPoint)).size;
+  const domainCount = countPoints(PARAMS.E0);
   const codomainCount = countPoints(c);
+  const kernelSize = BigInt(scene.ell);
+  const expectedImages = domainCount / kernelSize;
+  const imageCountMatches = kernelCollapses && BigInt(imageCount) * kernelSize === domainCount;
   isogenyOutput.innerHTML = `
     <div class="kv"><span>Domain</span><code>E₀: ${fmtCurve(PARAMS.E0)}</code></div>
     <div class="kv"><span>Codomain</span><code>E′: ${fmtCurve(c)}</code></div>
@@ -928,8 +938,12 @@ function runIsogenyAnimation() {
           : `✗ φ(P+Q) = ${fmtPoint(scene.imgPQ)} but φ(P)+φ(Q) = ${fmtPoint(scene.sumOfImages)} — φ is not a homomorphism here (this should never happen)`
       }</code>
     </div>
-    <div class="kv"><span>Rational point counts</span><code>#E₀ = ${countPoints(PARAMS.E0)},  #E′ = ${codomainCount}, including the identities</code></div>
-    <div class="kv" id="isogeny-image-count"><span>Rational image</span><code>${imageCount} of ${codomainCount} codomain points occur as images of domain points over GF(${PARAMS.p}), including O.</code></div>
+    <div class="kv"><span>Rational point counts</span><code>#E₀ = ${domainCount},  #E′ = ${codomainCount}, including the identities</code></div>
+    <div class="kv result ${imageCountMatches ? 'ok' : 'bad'}" id="isogeny-image-count"><span>Rational image</span><code>${imageCount} of ${codomainCount} codomain points occur as images of domain points over GF(${PARAMS.p}), including O. ${
+      imageCountMatches
+        ? `✓ Matches the prediction: ${domainCount} ÷ ${scene.ell} = ${expectedImages}.`
+        : '✗ The enumerated image or kernel disagrees with the predicted count.'
+    }</code></div>
     <div class="kv"><span>Codomain supersingular?</span><code>${ss ? '✓ yes' : '✗ no'}</code></div>
   `;
   btnReplayIsog.hidden = false;

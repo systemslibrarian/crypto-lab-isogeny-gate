@@ -98,24 +98,22 @@ test('the graph self-check is complete, not merely present', async ({ page }) =>
 
 // --- exhibit 3: the exchange -------------------------------------------------
 
-test('both parties re-walk onto one curve, and that curve is the shared secret', async ({
-  page,
-}) => {
+test('both parties report their re-walk curve classes and agree', async ({ page }) => {
   await open(page);
-  await page.locator('#btn-run-sidh').click();
+  await setSecrets(page, ['1', '0'], ['0', '1']);
+  await page.locator('#btn-use-secrets').click();
 
   const out = await summary(page);
-  const aliceRe = /Alice re-walks\s*her secret from Bob's curve → j = (\d+)/.exec(out)!;
-  const bobRe = /Bob re-walks\s*his secret from Alice's curve → j = (\d+)/.exec(out)!;
-  expect(aliceRe, 'the re-walks must be reported').not.toBeNull();
-  expect(bobRe).not.toBeNull();
-  // Commutativity is the claim of the whole exhibit: the same j, both ways.
-  expect(bobRe[1], "Bob's re-walk must land where Alice's did").toBe(aliceRe[1]);
-
-  // ...and the "shared secret" line must be that same j, not a third number.
-  expect(out).toContain('both parties agree');
-  const shared = /same vertex: j = (\d+)/.exec(out)!;
-  expect(shared[1]).toBe(aliceRe[1]);
+  expect(out).toMatch(/Alice public\s*j = 180 \(vertex [^)]+\)/);
+  expect(out).toMatch(/Bob public\s*j = 62 \(vertex [^)]+\)/);
+  const alice = /Alice re-walks\s*her secret from Bob's curve → j = 98 \(vertex ([^)]+)\)/.exec(out);
+  const bob = /Bob re-walks\s*his secret from Alice's curve → j = 98 \(vertex ([^)]+)\)/.exec(out);
+  expect(alice).not.toBeNull();
+  expect(bob).not.toBeNull();
+  expect(bob?.[1]).toBe(alice?.[1]);
+  const verdict = page.locator('#sidh-output .result');
+  await expect(verdict).toContainText('both parties agree');
+  await expect(verdict).toContainText(`j = 98 (vertex ${alice?.[1]})`);
 });
 
 test('public endpoints are curve classes and the KEM guidance separates authentication', async ({ page }) => {
@@ -130,7 +128,8 @@ test('public endpoints are curve classes and the KEM guidance separates authenti
   expect(bob).not.toBeNull();
   expect(alice?.[1]).toBe(bob?.[1]);
   expect(out).toContain('both parties agree');
-  expect(out).toContain('same vertex: j = 0');
+  await expect(page.locator('#sidh-output .result')).toContainText('No isogeny steps ran');
+  await expect(page.locator('#sidh-output .result')).toContainText(`j = 0 (vertex ${alice?.[1]})`);
 
   const guidance = page.getByText('ML-KEM establishes a shared secret;', { exact: false });
   await expect(guidance).toContainText('peer authentication is a separate protocol step');

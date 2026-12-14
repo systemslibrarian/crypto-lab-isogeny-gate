@@ -1397,7 +1397,7 @@ function renderExchangeSummary(r: typeof exchange) {
 
   const vertexLabel = (curve: Curve) =>
     graph.nodes[nodeIdForCurve(graph, curve)]?.label ?? 'outside the displayed graph';
-  const vertex = vertexLabel(r.aliceShared);
+  const endpointLabel = (curve: Curve) => `j = ${jInvariant(curve)} (vertex ${vertexLabel(curve)})`;
   const aliceIdentity = r.alice.secret.every((exp) => exp === 0);
   const bobIdentity = r.bob.secret.every((exp) => exp === 0);
   const agreementDetail = aliceIdentity && bobIdentity
@@ -1409,13 +1409,13 @@ function renderExchangeSummary(r: typeof exchange) {
   sidhOutput.innerHTML = `
     <div class="kv"><span>Alice secret</span><code>[${r.alice.secret.join(', ')}]  =  ${fmtSecret(r.alice.secret)}</code></div>
     <div class="kv"><span>Bob secret</span><code>[${r.bob.secret.join(', ')}]  =  ${fmtSecret(r.bob.secret)}</code></div>
-    <div class="kv"><span>Alice public</span><code>j = ${jInvariant(r.alice.publicCurve)} (vertex ${vertexLabel(r.alice.publicCurve)})</code></div>
-    <div class="kv"><span>Bob public</span><code>j = ${jInvariant(r.bob.publicCurve)} (vertex ${vertexLabel(r.bob.publicCurve)})</code></div>
-    <div class="kv"><span>Alice re-walks</span><code>her secret from Bob's curve → j = ${jInvariant(r.aliceShared)}</code></div>
-    <div class="kv"><span>Bob re-walks</span><code>his secret from Alice's curve → j = ${jInvariant(r.bobShared)}</code></div>
+    <div class="kv"><span>Alice public</span><code>${endpointLabel(r.alice.publicCurve)}</code></div>
+    <div class="kv"><span>Bob public</span><code>${endpointLabel(r.bob.publicCurve)}</code></div>
+    <div class="kv"><span>Alice re-walks</span><code>her secret from Bob's curve → ${endpointLabel(r.aliceShared)}</code></div>
+    <div class="kv"><span>Bob re-walks</span><code>his secret from Alice's curve → ${endpointLabel(r.bobShared)}</code></div>
     <div class="kv result ${r.agree ? 'ok' : 'bad'}">
       <span>Shared curve class</span>
-      <code>${r.agree ? `✓ both parties agree. ${agreementDetail} j = ${r.sharedInvariant} (vertex ${vertex})` : '✗ disagreement (should never happen)'}</code>
+      <code>${r.agree ? `✓ both parties agree. ${agreementDetail} ${endpointLabel(r.aliceShared)}` : '✗ disagreement (should never happen)'}</code>
     </div>
     <div class="kv"><span id="collision-label">Equivalent secrets</span><code id="collision-class">${collision}</code></div>
   `;

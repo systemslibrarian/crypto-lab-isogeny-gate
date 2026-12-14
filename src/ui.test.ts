@@ -89,7 +89,7 @@ describe('UI wiring', () => {
     const out = document.getElementById('sidh-output')!.textContent ?? '';
     expect(out).toContain('both parties agree');
     expect(out).toContain('Shared curve class');
-    expect(out).toMatch(/same vertex: j = \d+ \(vertex [^)]{1,9}\)/);
+    expect(document.querySelector('#sidh-output .result')?.textContent).toMatch(/j = \d+ \(vertex [^)]+\)/);
     const exhibit = document.getElementById('exhibit-3')!.textContent;
     expect(exhibit).toContain('Equal');
     expect(exhibit).toContain('authentication and key derivation');

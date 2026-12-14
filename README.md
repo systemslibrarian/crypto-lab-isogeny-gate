@@ -82,7 +82,7 @@ Five interactive exhibits:
    self-checks re-run the walk against the group action for every vector in the
    key space.
 3. **CSIDH-style toy agreement** — Alice and Bob re-walk from each other’s
-   endpoints. The verdict checks the shared curve class over GF(419) and shows
+   endpoints. Each re-walk reports both its j-invariant and its curve-class vertex. The verdict checks the shared curve class over GF(419) and shows
    its vertex label and `j`-invariant. If both vectors are zero, both parties stay at the base curve without taking an isogeny step. If one vector is zero, the shared class is the other party's public class. The public endpoints report both the vertex and `j`, because distinct classes can share `j`. Open **Paths from the last completed exchange** to read the vertex sequence for each of the four paths shown on the canvas. The random controls replace the input vectors and run a new exchange. External
    public-key validation, authentication and key derivation are outside this model.
 4. **The gate: breaking it** — Shows the **key space as a grid** of candidate

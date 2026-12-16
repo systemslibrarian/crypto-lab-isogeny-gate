@@ -329,9 +329,9 @@ app.innerHTML = `
         reproduces Alice’s public curve class from exhibit 3. This works
         <em>only</em> because the grid has just
         <span class="m">${(PARAMS.expBound + 1) ** 2}</span> cells; real CSIDH's grid
-        is astronomically large. Note this is <strong>not</strong> the
-        Castryck–Decru attack — that broke SIDH with no brute force at all, by
-        exploiting published torsion images (above).
+        is astronomically large. This grid illustrates exhaustive enumeration.
+        Castryck–Decru used SIDH's published torsion-point images to avoid
+        searching the entire secret-key space.
       </p>
       <p>
         The <span class="m">${(PARAMS.expBound + 1) ** 2}</span> distinct exponent

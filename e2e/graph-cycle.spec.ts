@@ -183,6 +183,10 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
   await expect(exhibit).toContainText(/about ten minutes on one core for SIKEp434/);
   await expect(exhibit).toContainText('entered NIST Round 4');
   await expect(exhibit).toContainText('CSIDH has separate security assumptions.');
+  await expect(exhibit).toContainText('This grid illustrates exhaustive enumeration.');
+  await expect(exhibit).toContainText(
+    /used SIDH's published torsion-point images to avoid\s+searching the entire secret-key space/,
+  );
   await expect(exhibit).toContainText('Each exponent is shorter than a full cycle in its own direction.');
   await expect(exhibit).toContainText('The two directions act on the same set of curve classes');
   await expect(exhibit).toContainText('The exact-match percentage is a grid average for a uniformly chosen classroom vector.');

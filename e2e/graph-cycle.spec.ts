@@ -1,6 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the classroom search names the public curve class it matches', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const exhibit = page.locator('#exhibit-4');
+  await expect(exhibit.getByRole('button', { name: 'Find a vector matching Alice’s public curve' })).toBeVisible();
+  await expect(exhibit.getByRole('img', { name: /one reproduces Alice’s public curve class/ })).toBeVisible();
+  await expect(exhibit).toContainText('it is her literal secret only when');
+  const { violations } = await new AxeBuilder({ page }).include('#exhibit-4')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('the five-isogeny reports its image among rational codomain points', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');

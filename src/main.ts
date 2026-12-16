@@ -345,10 +345,10 @@ app.innerHTML = `
       </p>
       <div class="canvas-wrap">
         <canvas id="canvas-keyspace" width="640" height="300"
-          role="img" aria-label="A grid of every candidate secret vector; the brute-force search lights up each cell as it is tested until the matching secret is found"></canvas>
+          role="img" aria-label="Grid of classroom exponent vectors. Tested cells light up until one reproduces Alice’s public curve class."></canvas>
       </div>
       <div class="controls">
-        <button id="btn-run-attack" type="button">Brute-force Alice's secret</button>
+        <button id="btn-run-attack" type="button">Find a vector matching Alice’s public curve</button>
       </div>
       <div id="attack-output" class="output output--alert" aria-live="polite"></div>
     </section>
@@ -1535,7 +1535,7 @@ let cancelAttackAnim: () => void = () => {};
 
 /**
  * Draw the key-space grid. `tested` cells (in brute-force enumeration order) are
- * lit as "checked"; `matchIdx` (if set) is drawn as the found secret. The
+ * lit as "checked"; `matchIdx` (if set) marks the matching vector. The
  * enumeration order matches bruteForceRecover: idx → (idx%RANGE, ⌊idx/RANGE⌋),
  * i.e. the first exponent (5-isogeny count) varies fastest.
  */

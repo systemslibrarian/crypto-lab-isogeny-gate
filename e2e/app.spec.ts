@@ -65,7 +65,7 @@ test.describe('Isogeny Gate — real browser', () => {
     await page.locator('#btn-run-attack').click();
     const out = page.locator('#attack-output');
     await expect(out).toContainText('toy broken');
-    await expect(out).toContainText('Reproduces public key');
+    await expect(out).toContainText(/Reproduces public curve class\?\s*✓ yes/);
     await page.locator('#exhibit-4').screenshot({ path: `${SHOTS}/exhibit4-attack.png` });
   });
 

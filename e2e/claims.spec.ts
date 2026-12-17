@@ -290,7 +290,7 @@ test('the brute force counters are consistent with the key space it draws', asyn
   await expect(attack).toContainText('toy broken', { timeout: 20000 });
   const out = ((await attack.textContent()) ?? '').replace(/\s+/g, ' ');
 
-  const space = /(\d+) candidate exponent vectors — but they reach only (\d+) distinct curves/.exec(
+  const space = /(\d+) candidate exponent vectors reach (\d+) distinct public curve classes/.exec(
     out,
   )!;
   expect(Number(space[1]), 'the key space must be the grid the page draws').toBe(cells);
@@ -303,8 +303,7 @@ test('the brute force counters are consistent with the key space it draws', asyn
   );
 
   // The exhibit 5 lesson rests on this: the toy really is broken.
-  expect(out).toContain('Reproduces public key');
-  expect(out).toContain('✓ yes');
+  expect(out).toMatch(/Reproduces public curve class\?\s*✓ yes/);
 });
 
 test('a new exchange retires the attack it invalidates', async ({ page }) => {

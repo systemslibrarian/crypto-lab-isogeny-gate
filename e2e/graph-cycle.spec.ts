@@ -195,6 +195,11 @@ test('the SIDH history scopes the published timing and the CSIDH distinction', a
   const lessons = page.locator('#exhibit-5');
   await expect(lessons).toContainText('conjectured that the leakage was safe');
   await expect(lessons).toContainText('in 2020, two years before the SIDH break');
+  await expect(lessons).toContainText('HQC as a backup for ML-KEM');
+  await expect(lessons).toContainText('A deployment using a weakened algorithm must still migrate');
+  await expect(lessons.getByRole('link', { name: 'NIST’s rationale for choosing HQC' })).toHaveAttribute(
+    'href', 'https://doi.org/10.6028/NIST.IR.8545',
+  );
   await expect(lessons.getByRole('link', { name: 'original SQIsign paper' })).toHaveAttribute(
     'href', 'https://doi.org/10.1007/978-3-030-64837-4_3',
   );

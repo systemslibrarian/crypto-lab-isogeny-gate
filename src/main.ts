@@ -355,6 +355,7 @@ app.innerHTML = `
 
     <section id="exhibit-5" aria-labelledby="h1-5">
       <h2 id="h1-5">5 · Lessons for post-quantum design</h2>
+      <p>Quantum computers exist today. Q-Day would require a machine powerful and reliable enough to compromise deployed public-key systems. SIDH failed on ordinary computers, so its failure gives us no date for Q-Day.</p>
       <ul class="lessons">
         <li><strong>Auxiliary information is attack surface.</strong> The SIDH authors recognized that publishing torsion-point images revealed part of the secret isogeny and conjectured that the leakage was safe. The 2022 result overturned that conjecture. CSIDH relies on a separate assumption.</li>
         <li><strong>Beautiful math is not secure math.</strong> Isogenies are elegant; elegance and long scrutiny did not prevent the break.</li>

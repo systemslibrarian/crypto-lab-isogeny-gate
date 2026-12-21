@@ -1,11 +1,11 @@
 {
   "name": "crypto-lab-isogeny-gate",
   "version": "1.0.0",
-  "description": "Browser-based isogeny cryptography demo — a real toy CSIDH key exchange, the supersingular isogeny graph, and the story of the SIDH/Castryck–Decru break.",
+  "description": "Browser-based isogeny cryptography demo \u2014 a real toy CSIDH key exchange, the supersingular isogeny graph, and the story of the SIDH/Castryck\u2013Decru break.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:publish-request && tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run test:publish-request && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "test:a11y": "playwright test",
     "deploy": "gh workflow run deploy.yml --repo systemslibrarian/crypto-lab-isogeny-gate --ref main",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

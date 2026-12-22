@@ -24,6 +24,10 @@ Their [published implementation](https://doi.org/10.1007/978-3-031-30589-4_15)
 reports about ten minutes on one core for SIKEp434. The underlying scheme had stood for eleven years; its NIST candidacy lasted
 under five.
 
+After the exhibits, a **Challenge** asks you to write the key search yourself in
+Python: find an exponent vector that walks from the base curve to Alice's public
+curve, and measure how often your program finds one in fresh games.
+
 ### What is real here, and what is not
 
 | Component | Status |
@@ -61,7 +65,7 @@ A plain-language primer frames the whole journey, and load-bearing jargon
 lemma*, *abelian surface*) is glossed inline on first use — introduced, not
 assumed — so a newcomer has an on-ramp while the real mathematics is untouched.
 
-Five interactive exhibits:
+Five interactive exhibits, then a Python Challenge:
 
 1. **What is an isogeny?** — Computes a real ℓ-isogeny with Vélu's formulas and
    **animates the map itself**: every affine point over GF(419) travels to its image `φ(P)`
@@ -97,6 +101,48 @@ Five interactive exhibits:
    explains the real Castryck–Decru break of SIDH (explicitly *not* what the
    brute force does).
 5. **Lessons for PQC design** — Five principles drawn from the SIDH story.
+6. **Challenge: find a key for Alice's curve** — write the search of exhibit 4
+   yourself in Python, run it against fresh games and read your success rate.
+   See [the Challenge section](#challenge-find-a-key-for-alices-curve).
+
+## Challenge: find a key for Alice's curve
+
+The Challenge panel below the exhibits runs your own Python program in the page
+(Pyodide, in a separate worker). Open it with the 🎯 link under the title or at
+`#challenge`.
+
+- **Your program receives** an `oracle`. `oracle.info()` (free, at most 8 calls)
+  returns `{"p": 419, "base_curve": [0, 1], "alice_curve": [A, B]}`, where a
+  curve `[A, B]` means y² = x³ + A·x + B modulo 419. `oracle.act(curve, [m, n])`
+  (at most 64 calls, once for every vector) returns the curve that m 5-isogeny
+  steps and then n 7-isogeny steps reach from `curve`, using the lab's own group action.
+- **It must return** the vector as two bytes, `bytes([m, n])`, each number from 0
+  to 7 as in exhibit 4's grid. Anything else stops the run as an error.
+- **Every game** draws a new Alice with the lab's key generation (never one on the
+  base curve itself) and publishes her curve with a random equation
+  (u⁴·A, u⁶·B) of that curve, never one of the 64 equations that the vectors give
+  from the base curve.
+- **You win** when your vector walks from the base curve to Alice's curve class,
+  checked with the lab's `groupAction` and `isIsomorphic`. Any such vector wins,
+  also one that Alice did not choose: it gives the same shared curve class with
+  Bob, so it works as her key.
+- **Predicted results:** the worked solution tries all 64 vectors and compares
+  curves with the u⁴/u⁶ rule: 100%. The worked extension meets in the middle
+  (forward 5-isogeny steps from the base curve, backward 7-isogeny steps from
+  Alice's curve by way of the quadratic twist): 100% with at most 14 calls. The
+  starter returns (0, 0): 0%. Comparing equations with `==` finds nothing: 0%.
+  Comparing j-invariants only, in the solution's order, finds Alice's curve for 32
+  of the 61 possible Alices, because 13 of the 14 j-invariants belong to two
+  curves, a curve and its quadratic twist.
+- **Why the search is allowed all 64 calls:** the 64 vectors reach only 27
+  curves, so a plain search that stops after 14 calls already finds 22 of the 61
+  possible Alices in the solution's order and 39 in exhibit 4's order. A smaller
+  call budget would not make meeting in the middle necessary here, so it is shown
+  as the extension instead.
+- **Python kit:** the page offers `isogeny-gate-python-kit.zip` with the starter,
+  both worked programs, `oracle.py` (the same game in plain Python) and
+  `run_game.py`, which plays fresh games and prints the success rate. See
+  `python/README.md`.
 
 ## What Can Go Wrong
 
@@ -155,7 +201,7 @@ beautiful, well-scrutinised math can still fail.
 ## Testing
 
 ```bash
-npm test           # run the test suite (vitest)
+npm test           # run the Python kit tests and the Vitest suite
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build to dist/
 ```
@@ -174,6 +220,26 @@ isomorphism classes rather than j-invariants; and the numbers in the model note 
 27 vertices carrying 14 distinct j-invariants, out of the 36 supersingular
 classes and 18 supersingular j-invariants that exist over `GF(419)`, with ℓ = 3
 reaching nothing the drawn ℓ cannot.
+
+## Build & Verify
+
+```bash
+npm ci
+npm test                             # Python kit tests, then the Vitest suite
+npm run typecheck
+npm run build                        # reading-list check, publish-request test, tsc, vite build
+npm run test:e2e                     # Playwright, against the production build
+npm run test:challenge-mutations     # deliberate mistakes in the Challenge rules must be caught
+```
+
+- `npm test` runs 9 Python kit tests (`python/tests/test_kit.py`) and 132 Vitest
+  tests in 7 files, 11 of them for the Challenge game (`src/challenge/alice-key.test.ts`).
+- `npm run build` also runs the 2 tests in `tests/publish-request.node.mjs`.
+- `npm run test:e2e` runs 50 Playwright tests in 6 files, 13 of them in
+  `e2e/challenge.spec.ts`. The accessibility gate also drives the Challenge to a
+  finished and to a stopped run.
+- `npm run test:challenge-mutations` applies the 43 deliberate mistakes in
+  `scripts/challenge-mutations.mjs` one at a time; each must make its named test fail.
 
 ---
 

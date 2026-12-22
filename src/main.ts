@@ -42,6 +42,7 @@ import {
   type OverlayPath,
   type WalkState,
 } from './graph';
+import { mountIsogenyGateChallenge } from './student-challenge';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('No #app element');
@@ -68,6 +69,9 @@ app.innerHTML = `
       </p>
     </aside>
   </header>
+  <aside class="challenge-callout" aria-label="Student challenge">
+    <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+  </aside>
 
   <main>
     <section id="primer" aria-labelledby="h-primer" class="primer">
@@ -389,6 +393,10 @@ app.innerHTML = `
       </p>
     </section>
   </main>
+
+  <!-- The Challenge stands after every exhibit and before the footer. It is drawn once and
+       never again, so a student's program survives everything the exhibits do. -->
+  <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
   <!-- No aria-label here. An aria-label on a tooltip REPLACES its text content
        as the accessible name, so this element used to announce itself as
@@ -1247,6 +1255,32 @@ function renderSelfCheck() {
 // in real isogeny arithmetic.
 graphModelOut.innerHTML = `<div class="kv"><span>Self-checks</span><code>running…</code></div>`;
 setTimeout(renderSelfCheck, 0);
+
+/* ------------------------------------------------------------------ *
+ * The student Challenge. It is mounted after the self-checks above have
+ * drawn, so that a link to #challenge or #share= scrolls to the page's
+ * final layout.
+ * ------------------------------------------------------------------ */
+
+function mountChallenge() {
+  const challenge = document.getElementById('challenge');
+  if (!challenge) return;
+  mountIsogenyGateChallenge(challenge);
+
+  // Earlier Challenge links in the Crypto Lab catalog used these two names.
+  const openChallengeLinks = (): void => {
+    if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+      history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    } else if (location.hash !== '#challenge') {
+      return;
+    }
+    challenge.scrollIntoView({ block: 'start' });
+  };
+  openChallengeLinks();
+  window.addEventListener('hashchange', openChallengeLinks);
+}
+
+setTimeout(mountChallenge, 0);
 
 /* ------------------------------------------------------------------ *
  * Exhibit 3 — CSIDH key exchange

@@ -1,0 +1,268 @@
+{
+  "recordedAt": "2026-12-22T08:42:33.280Z",
+  "testFile": "src/challenge/alice-key.test.ts",
+  "sourceSha256": "58c58a0bffb8cf7ef0c837aa3ac4e64244e03253d79b52bd158863bdb6e9555f",
+  "baselineArtifactSha256": "5d459f0dcbec232ff9a3ee7a401a872de3be5c11c3f2ee857de416ba3bca691c",
+  "restoredArtifactSha256": "5d459f0dcbec232ff9a3ee7a401a872de3be5c11c3f2ee857de416ba3bca691c",
+  "mutations": [
+    {
+      "name": "an equal j-invariant wins",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "6bf08cd371342f2e355e62118af1dc47f4fcd75b576871322bdc78b60abd204d",
+      "failedTest": "wins exactly when the reached curve is Alice’s curve class"
+    },
+    {
+      "name": "equations are compared instead of curves",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "7c8a300fbb6da117a062a22091bab6837634c18ead8e603e3e27070e5b540a57",
+      "failedTest": "wins exactly when the reached curve is Alice’s curve class"
+    },
+    {
+      "name": "the j-invariant is never compared",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "1cdca6a9a819edc6aa882699f5a43d57ec33810a72e4e575a7150e49d8306c29",
+      "failedTest": "wins exactly when the reached curve is Alice’s curve class"
+    },
+    {
+      "name": "Alice’s own vector is never recognized",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "28b870839dfb6a1aa313a1366a81de95701aae052eadf77ea1e5447fb043b255",
+      "failedTest": "wins exactly when the reached curve is Alice’s curve class"
+    },
+    {
+      "name": "the answer walks from Alice’s curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "4d0714db10a33ccc9422c4685161ab6cca06d8dd48398c7fd54f4fe7ae4c3ef6",
+      "failedTest": "judges the fixture example as the independent calculation requires"
+    },
+    {
+      "name": "a twin is explained as any other curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "297fa70a5d8e675367404275ef243f9d22c1a98660718a0517d7962f551ef5b6",
+      "failedTest": "names what happened in plain words"
+    },
+    {
+      "name": "every game has the same Alice",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "2e21f8f1f202caf67509b51efe5f149f034fab2ba1931eeffb3ef7dbdb5b14ad",
+      "failedTest": "draws a new Alice and a new equation for every game"
+    },
+    {
+      "name": "every game uses the same equation scale",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "8e03e303fff93b3582bda1408a4ba202c80e60633dc2c9a6e3e2ee890b889556",
+      "failedTest": "draws a new Alice and a new equation for every game"
+    },
+    {
+      "name": "the scale may be 0",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "5e7902ad1957f6823d5d55e7a69a972fb9c1b8773afaf6129a874132a778413e",
+      "failedTest": "draws the scale uniformly from 1 to 418"
+    },
+    {
+      "name": "some scales are more likely than others",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "76644905bc2f8068ce9ed58a4737cfbe0f94222542d8a5b135dda5809c9f0055",
+      "failedTest": "draws the scale uniformly from 1 to 418"
+    },
+    {
+      "name": "Alice may sit on the base curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "ba11f8cee12ccabd848b4398848720037fcf4588b770ba9b09bbfc95049ee3bc",
+      "failedTest": "draws a new Alice and a new equation for every game"
+    },
+    {
+      "name": "Alice may publish an equation that a walk produces",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "add9b54e62abaa1016c139fea8ca6ff8e99abdb53585d1959325a460d01c1346",
+      "failedTest": "draws a new Alice and a new equation for every game"
+    },
+    {
+      "name": "the rescaled equation is another curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "7674904b66adfa7194ab2b4a141170cc53d997b0adc021cac1dd6f10bde1a77a",
+      "failedTest": "judges the fixture example as the independent calculation requires"
+    },
+    {
+      "name": "one vector is missing from the walked equations",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "a0b6599c6e3c622b57a3cc7bc52fc2fe5f89ab0987bd714043ef671dabb8557e",
+      "failedTest": "reproduces the independent walks, curve classes and backward steps"
+    },
+    {
+      "name": "info() shows the equation of Alice’s walk",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "2320d18fbaaab18ba67a1ccf8d408ac1e7bdddea5ea22b70e10605a0fe7259b6",
+      "failedTest": "pins the budget, the free info calls and what info() discloses"
+    },
+    {
+      "name": "info() shows another base curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "62d587b2b0f19e6588ea58f330764aa487134b10c20d1bf27a5f862aa46f296c",
+      "failedTest": "pins the budget, the free info calls and what info() discloses"
+    },
+    {
+      "name": "info() shows another field size",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "f024966b216a1ff566e6921be84e58afb1465e20a06c21712ccca38184fa2593",
+      "failedTest": "pins the budget, the free info calls and what info() discloses"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "88c60e76d1c085111e71bbaa6ce88434c4738dfe2417e01295757354ecea9bbc",
+      "failedTest": "pins the budget, the free info calls and what info() discloses"
+    },
+    {
+      "name": "more act calls than the page says",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "25c5cff9184704ef8c6780d373c7d9c450c9413442a2d588aadf901b141b1e81",
+      "failedTest": "pins the budget, the free info calls and what info() discloses"
+    },
+    {
+      "name": "the act budget is not enforced",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "39b7fbd0f19c934297941e6ba28c6a9de0ec1f066db4f3eb882320b0d40ed65d",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "the info limit is not enforced",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "5e0fc15744a1da7f5526a016d1681467e0c8fff74edc2f12d12b91417397bc79",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "811f3d31d08726731a7d58e6d4497896a323126b5c4a1a024e92216606081068",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() spends the act budget",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "32e20628a8f640223a69b5244b7e5f52b2594bf4a522d70959bc2b1f3842cb31",
+      "failedTest": "records Alice, the answer and the decision after the game"
+    },
+    {
+      "name": "act() is a free call",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "55518db391b7d56972ec830936925428fa0c9f874e45385b456171bf1fd8faeb",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "an answer that is not bytes is accepted",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "5693e84bf442aba11c5ea6f36b2e951d3daa73e98db31d94691a53ddae87efa2",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "a list answer gets no advice",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "a41db4fa4bc6e68d9db2060c82d792d7df3fac4bed2ab0ece63c0ad94274c2e2",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "longer answers are accepted",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "eb394efecceb679134850c2ff521cb713968b6e7e2827b789d8298637208ffb9",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "an exponent of 8 is accepted",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "3ca210acdf415fdc8a1b27fe117efbed8be34a1c51816e0107655696d3869768",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes a number for a curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "015ca919a29a6f18246e56e581736c8f2e40fa82839d2e492a4d09de4a43337f",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() ignores extra arguments",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "0facad98bc96a36be7bc53f1f001ca17a73f71bd6edb3ecd73b3d23533b09b61",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes a curve given as bytes",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "763d33a9ad0148c28f76838c4dbfa8a3e9bb4ceb26a2651c24147c050be3bc10",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes a curve with three numbers",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "59f95c15420425491adeeaeb1dd9ece865ac3d26797452eadf00871f41ae88e7",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes a vector with three numbers",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "8c61284b08923c4c5df79acd60d72f12e1bdfd1deb6df7afcccb8f5af37ce8c6",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "negative numbers are accepted",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "14e30553a9c96d5f2c7c6fa2b4a96a858758828b814dc2ca56d0a9dd2a396b9c",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "fractions are accepted",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "74da98c61ee787a9689d3dc8a5f5faa1ce2363cd4a621cb45ed673c0501dfe0b",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes a coefficient of 419",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "5944900e426109b5ceaaf370acaed8967565bbf4e530694f7b460c4a8e381ad4",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() takes an exponent of 8",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "05bd38355a632af7ec0442a165cefd559900deec5cb7fe0a893105074b9617f6",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() refuses a vector given as bytes",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "5feeeab434549c8886e6af697e8718099827b1fab8846901e559cdce9680497f",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() walks from a singular curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "aed206c12faa3df84b01b4bc9623f8c7573e8934069c34040e8202e41f0f0f81",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() walks from an ordinary curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "eae73925407c482b0444869384c4e6a9fa5e59e8971f34993baada5d393bce95",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "act() always walks from the base curve",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "29b0fb208ae934d3202d632888035c595f6b6ed5cf5b5f0cc45a199079b08d01",
+      "failedTest": "is won by the class search and by meeting in the middle, never by comparing equations"
+    },
+    {
+      "name": "the record counts every call as an act call",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "63be6c0a4d2f0f46fce365a37a2b54f591436ffb3a5fa8da3a60fabf8b9b5489",
+      "failedTest": "records Alice, the answer and the decision after the game"
+    },
+    {
+      "name": "the record shows Alice’s vector as the answer",
+      "file": "src/challenge/alice-key.ts",
+      "artifactSha256": "68032bdb97fec4080fc2f22b6f34d3fce59d57d684280a7011afffb90f863c9a",
+      "failedTest": "records Alice, the answer and the decision after the game"
+    }
+  ],
+  "allKilled": true
+}

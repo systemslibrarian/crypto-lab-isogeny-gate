@@ -139,26 +139,28 @@ main {
   gap: 1.5rem;
 }
 
-section {
+/* :where(:not(#challenge *)) leaves the shared Challenge panel's own sections, headings and
+ * paragraphs alone; the panel itself is a section and still gets the card. */
+section:where(:not(#challenge *)) {
   background-color: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: 14px;
   padding: 1.5rem;
 }
 
-section h2 {
+section h2:where(:not(#challenge *)) {
   font-size: 1.25rem;
   margin-bottom: 0.6rem;
   color: var(--c-accent-strong);
 }
 
-section h3 {
+section h3:where(:not(#challenge *)) {
   font-size: 1.02rem;
   margin: 1.5rem 0 0.5rem;
   color: var(--c-accent-strong);
 }
 
-section p {
+section p:where(:not(#challenge *)) {
   margin-bottom: 0.75rem;
   max-width: 68ch;
 }
@@ -405,7 +407,7 @@ canvas {
  * Buttons
  * ------------------------------------------------------------------ */
 
-button {
+button:where(:not(#challenge *)) {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -417,7 +419,7 @@ button {
   transition: background-color 0.15s, color 0.15s, transform 0.05s;
 }
 
-button:hover {
+button:where(:not(#challenge *)):hover {
   background-color: var(--c-accent);
   color: var(--canvas-bg);
 }
@@ -550,7 +552,7 @@ a:focus-visible {
     grid-template-columns: 1fr;
     gap: 0.15rem;
   }
-  section {
+  section:where(:not(#challenge *)) {
     padding: 1.1rem;
   }
 }
@@ -582,3 +584,51 @@ a:focus-visible {
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--c-text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* Lined up with the hero's own content box, which starts 1.25rem from the left at every width. */
+#app > .challenge-callout {
+  box-sizing: border-box;
+  width: calc(100% - 2.5rem);
+  max-width: calc(960px - 2.5rem);
+  margin: 0 1.25rem 0.5rem;
+  background-color: var(--c-surface);
+}
+.challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--c-accent);
+  --student-accent-hover: var(--c-accent-strong);
+  --student-accent-ink: var(--canvas-bg);
+  --student-bg: var(--c-bg);
+  --student-bg-raised: var(--c-bg);
+  --student-surface: var(--c-surface);
+  --student-surface-2: var(--c-surface);
+  --student-surface-3: var(--c-bg);
+  --student-border: var(--c-border);
+  --student-border-strong: var(--c-control-border);
+  --student-text: var(--c-text);
+  --student-text-dim: var(--c-text);
+  --student-text-muted: var(--c-muted);
+  --student-neutral: var(--c-muted);
+  --student-neutral-bg: var(--c-bg);
+  --student-ok: var(--c-alice);
+  --student-ok-bg: color-mix(in srgb, var(--c-alice) 12%, var(--c-bg));
+  --student-ok-ink: var(--c-text);
+  --student-warning: var(--c-shared);
+  --student-warning-bg: color-mix(in srgb, var(--c-shared) 12%, var(--c-bg));
+  --student-alarm: var(--c-leak);
+  --student-alarm-bg: color-mix(in srgb, var(--c-leak) 12%, var(--c-bg));
+  --student-alarm-ink: var(--c-text);
+  --student-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --student-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+  width: calc(100% - 2.5rem);
+  max-width: calc(960px - 2.5rem);
+  margin: 0 auto 1.5rem;
+  scroll-margin-top: 5rem;
+}
+/* The worked solution is one block of code, not a row of inline snippets. */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+/* Some code fonts draw ->, <= and == as one sign, which a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }

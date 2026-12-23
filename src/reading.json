@@ -5,7 +5,7 @@
     "doi": "10.1007/978-3-030-03332-3_15",
     "catalogId": "EP2018-0383",
     "checkedUtc": "2026-12-23",
-    "note": "Proposes the commutative group action on supersingular curves over a large prime field that Exhibits 1 to 3 run at toy size: a non-interactive Diffie–Hellman-style key exchange with cheap public-key validation and 64-byte public keys at a conjectured NIST category I level."
+    "note": "Proposes the commutative group action on supersingular curves over a large prime field that Exhibits 2 to 4 run in a restricted toy form: a non-interactive Diffie–Hellman-style key exchange with cheap public-key validation and 64-byte public keys at a conjectured NIST category I level."
   },
   {
     "label": "SIDH construction, journal version",

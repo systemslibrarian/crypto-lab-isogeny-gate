@@ -1,4 +1,5 @@
 [
+  { "id": "isogeny-atlas", "title": "Isogeny Atlas" },
   { "id": "pq-families", "title": "PQ Families" },
   { "id": "kyber-vault", "title": "Kyber Vault" },
   { "id": "mceliece-gate", "title": "McEliece Gate" },

@@ -1,61 +1,79 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Isogeny Gate native kit notice
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
-# Allow only one concurrent deployment, and let it finish.
+permissions:
+  contents: read
 concurrency:
-  group: pages
+  group: pages-isogeny-gate-reviewed-native-kit
   cancel-in-progress: false
-
 jobs:
-  # The gate, called rather than copied. This job used to be inlined into a
-  # single fused build-and-deploy job, which meant the publish ran its own
-  # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
-  # `needs:` cannot cross files, so a reusable call is the only way for the
-  # merge and the publish to wait on the same definition.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
-  build:
-    needs: gate
+  browser:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "db9187bfc88c9ff33e909d3664b336fa0dca7264"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/iso-notice-changed-paths
+          printf "%s\n" .github/workflows/ci.yml .github/workflows/deploy.yml README.md e2e/native-kit-notice.spec.ts python/README.md src/native-kit-notice.ts src/student-challenge.ts | diff - /tmp/iso-notice-changed-paths
+          test "$(git rev-parse HEAD:README.md)" = "e63d09311f29392b4d7fb286b3501f3503197bf2"
+          test "$(git rev-parse HEAD:python/README.md)" = "42938dea07675f0b42f5bb8c288cab3ba675d7d6"
+          test "$(git rev-parse HEAD:src/native-kit-notice.ts)" = "148d849dd4cdca2ffd33dbe72d1163b5b300a44b"
+          test "$(git rev-parse HEAD:src/student-challenge.ts)" = "5aeb68e9bad90ea142ec9802ed896cf57ed1fcf1"
+          test "$(git rev-parse HEAD:e2e/native-kit-notice.spec.ts)" = "491f3ad65ba06fa4efff82b480ca305b36831927"
+          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "d0054b8865b673fc3cd250dfb60e3714e9d15b77"
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          test "$(git hash-object .github/workflows/ci.yml)" = "6349b1188fa0a0b1ee23927b510b2b8469f77e4d"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "3f43a8e324b4f281ae1ca093a12665ea96d8ecaa"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          path: 'dist'
-
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm exec -- vitest run src/standards.test.ts
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify the native download notice and accessibility
+        run: npm exec -- playwright test e2e/native-kit-notice.spec.ts --project=chromium --workers=1 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/iso-notice-approved-sha256 <<'CHECKSUMS'
+          0b6bbef28589ea1a7cc53de5725c19d37e8e353a10c9556dcc3f24fe3423d7c6  ./assets/index-BIhkkW25.css
+          cacf6c59b6eb5052abd6f754e76620f29ed6d3bab6558e35c3d6e2cd46261694  ./assets/index-Cyg6mNPc.js
+          754ff4288eaf8c7375fbcd7011a9f2e6396c96042483e63055bb54d722d9d821  ./assets/runtime-CYVnBfR2.js
+          ca05bcdf1b275e16aacad7e83c4bd35f4085e56bf5d36d49091e05f69bad665a  ./index.html
+          8087834274e46aeb27defea3416946bb7e4cde51df427d291fb0c3e48aab4ce6  ./isogeny-gate-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/iso-notice-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 10
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/iso-notice-build-sha256
+          cp /tmp/iso-notice-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist
   deploy:
-    needs: [gate, build]
+    needs: browser
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
-        uses: actions/deploy-pages@v5

@@ -143,6 +143,8 @@ The Challenge panel below the exhibits runs your own Python program in the page
   both worked programs, `oracle.py` (the same game in plain Python) and
   `run_game.py`, which plays fresh games and prints the success rate. See
   `python/README.md`.
+  Run only your own or trusted Python files. The native runner executes them with your local
+  account’s permissions.
 
 ## What Can Go Wrong
 

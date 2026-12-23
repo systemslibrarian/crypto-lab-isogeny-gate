@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -102,5 +103,6 @@ export function mountIsogenyGateChallenge(panel: HTMLElement): StudentWorkspace 
     maxTrials: 20,
     pythonKit: { href: 'isogeny-gate-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'isogeny-gate-challenge.json',
+    onMount: addNativeKitNotice,
   });
 }

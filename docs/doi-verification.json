@@ -17,6 +17,118 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/203/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.203",
       "note": null
+    },
+    {
+      "catalogId": "EP2018-0383",
+      "doi": "10.1007/978-3-030-03332-3_15",
+      "title": "CSIDH: An Efficient Post-Quantum Commutative Group Action",
+      "authors": [
+        "Wouter Castryck",
+        "Tanja Lange",
+        "Chloe Martindale",
+        "Lorenz Panny",
+        "Joost Renes"
+      ],
+      "year": "2018",
+      "venue": "Advances in Cryptology – ASIACRYPT 2018",
+      "publisher": "Springer",
+      "pages": "395–427",
+      "citation": "W. Castryck, T. Lange, C. Martindale, L. Panny, J. Renes. CSIDH: An Efficient Post-Quantum Commutative Group Action. Advances in Cryptology – ASIACRYPT 2018, Springer, 2018, pp. 395–427.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-03332-3_15",
+      "note": "Title, year and first author match the Master Catalog row. The note follows the abstract in the OpenAlex record."
+    },
+    {
+      "catalogId": "EP2011-0506",
+      "doi": "10.1515/jmc-2012-0015",
+      "title": "Towards quantum-resistant cryptosystems from supersingular elliptic curve isogenies",
+      "authors": [
+        "Luca De Feo",
+        "David Jao",
+        "Jérôme Plût"
+      ],
+      "year": "2014",
+      "venue": "Journal of Mathematical Cryptology 8(3)",
+      "publisher": "De Gruyter",
+      "pages": "209–247",
+      "citation": "L. De Feo, D. Jao, J. Plût. Towards quantum-resistant cryptosystems from supersingular elliptic curve isogenies. Journal of Mathematical Cryptology 8(3), De Gruyter, 2014, pp. 209–247.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1515/jmc-2012-0015",
+      "note": "The Master Catalog row is IACR ePrint 2011/506 (2011) by De Feo, Jao and Plût, with the same title and first author; this DOI is its published journal version, which the OpenAlex abstract calls an extended version of the PQCrypto 2011 paper (LNCS 7071, pp. 19–34). The catalog row lists the DOI of that shorter PQCrypto paper (10.1007/978-3-642-25405-5_2), whose OpenAlex authors are David Jao and Luca De Feo. The page already links this journal version as the original SIDH paper. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "CL235",
+      "doi": "10.1007/978-3-031-30589-4_15",
+      "title": "An Efficient Key Recovery Attack on SIDH",
+      "authors": [
+        "Wouter Castryck",
+        "Thomas Decru"
+      ],
+      "year": "2023",
+      "venue": "Advances in Cryptology – EUROCRYPT 2023",
+      "publisher": "Springer",
+      "pages": "423–447",
+      "citation": "W. Castryck, T. Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, Springer, 2023, pp. 423–447.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-30589-4_15",
+      "note": "The Master Catalog row is IACR ePrint 2022/975 (2022), with no DOI; this DOI is its published EUROCRYPT 2023 version, the one the page already cites. OpenAlex has no abstract for it; the note repeats only what Exhibit 4 already says about this paper (torsion-point images, Kani’s lemma, about ten minutes on one core for SIKEp434)."
+    },
+    {
+      "catalogId": "CL9942",
+      "doi": "10.1007/978-3-031-33491-7_11",
+      "title": "Low Memory Attacks on Small Key CSIDH",
+      "authors": [
+        "Jesús-Javier Chi-Domínguez",
+        "Andre Esser",
+        "Sabrina Kunzweiler",
+        "Alexander May"
+      ],
+      "year": "2023",
+      "venue": "Applied Cryptography and Network Security – ACNS 2023",
+      "publisher": "Springer",
+      "pages": "276–304",
+      "citation": "J.-J. Chi-Domínguez, A. Esser, S. Kunzweiler, A. May. Low Memory Attacks on Small Key CSIDH. Applied Cryptography and Network Security – ACNS 2023, Springer, 2023, pp. 276–304.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-33491-7_11",
+      "note": "Title, year and first author match the Master Catalog row. OpenAlex has no abstract for this paper; the note says no more than the title."
+    },
+    {
+      "catalogId": "EP2018-0537",
+      "doi": "10.1007/978-3-030-45724-2_17",
+      "title": "Quantum Security Analysis of CSIDH",
+      "authors": [
+        "Xavier Bonnetain",
+        "André Schrottenloher"
+      ],
+      "year": "2020",
+      "venue": "Advances in Cryptology – EUROCRYPT 2020",
+      "publisher": "Springer",
+      "pages": "493–522",
+      "citation": "X. Bonnetain, A. Schrottenloher. Quantum Security Analysis of CSIDH. Advances in Cryptology – EUROCRYPT 2020, Springer, 2020, pp. 493–522.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-45724-2_17",
+      "abstractSource": "https://api.openalex.org/works/W2887314475",
+      "note": "Title and first author match the Master Catalog row, which gives the ePrint year 2018 (ePrint 2018/537) with this DOI; the published EUROCRYPT version is dated 2020. The OpenAlex record of this DOI has no abstract; the note follows the abstract of the same authors’ 2018 preprint record (HAL), which reports the CSIDH-512 evaluation with fewer than 40,000 logical qubits and that the proposed parameters do not meet their expected quantum security."
+    },
+    {
+      "catalogId": "EP2020-1005",
+      "doi": "10.1109/fdtc51366.2020.00015",
+      "title": "Trouble at the CSIDH: Protecting CSIDH with Dummy-Operations Against Fault Injection Attacks",
+      "authors": [
+        "Fábio Campos",
+        "Matthias J. Kannwischer",
+        "Michael Meyer",
+        "Hiroshi Onuki",
+        "Marc Stöttinger"
+      ],
+      "year": "2020",
+      "venue": "Workshop on Fault Detection and Tolerance in Cryptography (FDTC)",
+      "publisher": "IEEE",
+      "pages": "57–65",
+      "citation": "F. Campos, M. J. Kannwischer, M. Meyer, H. Onuki, M. Stöttinger. Trouble at the CSIDH: Protecting CSIDH with Dummy-Operations Against Fault Injection Attacks. Workshop on Fault Detection and Tolerance in Cryptography (FDTC), IEEE, 2020, pp. 57–65.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/fdtc51366.2020.00015",
+      "note": "Title, year and first author match the Master Catalog row. The note follows the abstract in the OpenAlex record."
     }
   ]
 }

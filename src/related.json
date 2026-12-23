@@ -1,0 +1,7 @@
+[
+  { "id": "pq-families", "title": "PQ Families" },
+  { "id": "kyber-vault", "title": "Kyber Vault" },
+  { "id": "mceliece-gate", "title": "McEliece Gate" },
+  { "id": "multivariate", "title": "Multivariate UOV" },
+  { "id": "lll-break", "title": "LLL Break" }
+]

@@ -173,14 +173,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-pq-families](https://systemslibrarian.github.io/crypto-lab-pq-families/) — the lattice / code / hash / multivariate / isogeny PQ landscape this demo sits in.
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (FIPS 203), the lattice KEM recommended in place of SIDH.
-- [crypto-lab-mceliece-gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/) — Classic McEliece, a code-based PQ KEM from another family.
-- [crypto-lab-multivariate](https://systemslibrarian.github.io/crypto-lab-multivariate/) — UOV multivariate signatures, another non-lattice PQ family.
-- [crypto-lab-lll-break](https://systemslibrarian.github.io/crypto-lab-lll-break/) — LLL/BKZ lattice reduction, the structure-breaking attack tradition in another PQ family.
-
 ## Reading the toy graph
 
 The code walks in the positive rational directions of degrees 5 and 7 at p = 419. The canvas draws connections without arrowheads. Each implemented step moves forward in its chosen direction. To find a point for a step, the sampler tries an x-coordinate, tests whether the curve equation has a square root, and takes the root returned by the routine. It does not draw a fresh random sign for y. This sample locates the same rational
@@ -252,8 +244,28 @@ npm run test:challenge-mutations     # deliberate mistakes in the Challenge rule
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original CSIDH paper.** W. Castryck, T. Lange, C. Martindale, L. Panny, J. Renes. CSIDH: An Efficient Post-Quantum Commutative Group Action. Advances in Cryptology – ASIACRYPT 2018, Springer, 2018, pp. 395–427. [doi:10.1007/978-3-030-03332-3_15](https://doi.org/10.1007/978-3-030-03332-3_15). Proposes the commutative group action on supersingular curves over a large prime field that Exhibits 1 to 3 run at toy size: a non-interactive Diffie–Hellman-style key exchange with cheap public-key validation and 64-byte public keys at a conjectured NIST category I level.
+- **SIDH construction, journal version.** L. De Feo, D. Jao, J. Plût. Towards quantum-resistant cryptosystems from supersingular elliptic curve isogenies. Journal of Mathematical Cryptology 8(3), De Gruyter, 2014, pp. 209–247. [doi:10.1515/jmc-2012-0015](https://doi.org/10.1515/jmc-2012-0015). The extended journal version of the 2011 SIDH paper. Each party sends the images of torsion bases under its secret isogeny so that both can complete a commutative square; Exhibit 4 explains how the 2022 attack used this extra public data.
+- **Key-recovery attack on SIDH.** W. Castryck, T. Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, Springer, 2023, pp. 423–447. [doi:10.1007/978-3-031-30589-4_15](https://doi.org/10.1007/978-3-031-30589-4_15). The classical attack that Exhibit 4 describes but does not implement: it recovers SIDH secret keys from the published torsion-point images by way of Kani's lemma and higher-dimensional isogenies, and the authors' implementation took about ten minutes on one core for SIKEp434.
+- **Key search on small-key CSIDH.** J.-J. Chi-Domínguez, A. Esser, S. Kunzweiler, A. May. Low Memory Attacks on Small Key CSIDH. Applied Cryptography and Network Security – ACNS 2023, Springer, 2023, pp. 276–304. [doi:10.1007/978-3-031-33491-7_11](https://doi.org/10.1007/978-3-031-33491-7_11). Attacks on CSIDH when the secret exponent vectors come from a small range, designed to need little memory: research on the key search that Exhibit 4 and the Challenge run over this lab's 64 vectors.
+- **Quantum security of CSIDH.** X. Bonnetain, A. Schrottenloher. Quantum Security Analysis of CSIDH. Advances in Cryptology – EUROCRYPT 2020, Springer, 2020, pp. 493–522. [doi:10.1007/978-3-030-45724-2_17](https://doi.org/10.1007/978-3-030-45724-2_17). Works out the concrete cost of quantum hidden-shift attacks on CSIDH, including a procedure that evaluates CSIDH-512 with fewer than 40,000 logical qubits, and concludes that the proposed parameters do not meet their expected quantum security: one reason the lab says concrete CSIDH security levels are still studied.
+- **Fault attacks on constant-time CSIDH.** F. Campos, M. J. Kannwischer, M. Meyer, H. Onuki, M. Stöttinger. Trouble at the CSIDH: Protecting CSIDH with Dummy-Operations Against Fault Injection Attacks. Workshop on Fault Detection and Tolerance in Cryptography (FDTC), IEEE, 2020, pp. 57–65. [doi:10.1109/fdtc51366.2020.00015](https://doi.org/10.1109/fdtc51366.2020.00015). Tests fault injection against constant-time CSIDH implementations that use dummy isogeny computations, in simulation and in practical attacks, and adds countermeasures that cost 7% on a Cortex-M4: implementation attacks of the kind the lab's fault-research note describes, which its toy arithmetic does not model.
 - **ML-KEM comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The defining ML-KEM construction standard for the separately named standardized-KEM comparison.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [PQ Families](https://systemslibrarian.github.io/crypto-lab-pq-families/)
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [McEliece Gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/)
+- [Multivariate UOV](https://systemslibrarian.github.io/crypto-lab-multivariate/)
+- [LLL Break](https://systemslibrarian.github.io/crypto-lab-lll-break/)
+
+<!-- END GENERATED RELATED DEMOS -->

@@ -20,8 +20,6 @@ jobs:
   # Both halves of the gate live in gate.yml, called from here and from
   # deploy.yml, so there is one copy rather than two kept equal by hand.
   gate:
-    # The exact reviewed push is covered by the checksum-verified Pages job.
-    if: github.event_name != 'push' || github.event.before != 'db9187bfc88c9ff33e909d3664b336fa0dca7264' || github.event.head_commit.message != 'Clarify native Python permissions for Isogeny Gate learners'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can

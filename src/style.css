@@ -99,15 +99,19 @@ body {
 }
 
 /* ------------------------------------------------------------------ *
- * Page header — hero
+ * The page column. Hero, Challenge callout, exhibit strip, the exhibits,
+ * the Challenge, Further reading, Related demos and the footer all share
+ * these left and right edges.
  * ------------------------------------------------------------------ */
 
-.cl-hero-wrap,
-.cl-hero {
-  max-width: 960px;
+#app {
+  width: min(920px, calc(100% - 2.5rem));
   margin-inline: auto;
-  padding-inline: 1.25rem;
 }
+
+/* ------------------------------------------------------------------ *
+ * Page header — hero
+ * ------------------------------------------------------------------ */
 
 /* map fleet hero variables to this demo's theme tokens */
 .cl-hero {
@@ -132,11 +136,14 @@ body {
  * ------------------------------------------------------------------ */
 
 main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 2rem;
+  padding: 1rem 0 2rem;
   display: grid;
   gap: 1.5rem;
+}
+
+/* A jump from the exhibit strip lands with the section's top just under the sticky top bar. */
+main > section[id] {
+  scroll-margin-top: 5rem;
 }
 
 /* :where(:not(#challenge *)) leaves the shared Challenge panel's own sections, headings and
@@ -485,7 +492,7 @@ button:active {
 }
 
 /* ------------------------------------------------------------------ *
- * Lessons & footer
+ * Lessons
  * ------------------------------------------------------------------ */
 
 .lessons {
@@ -514,17 +521,6 @@ button:active {
   border-radius: 0 8px 8px 0;
   color: var(--c-muted);
   font-size: 0.9rem;
-}
-
-.scripture-footer {
-  text-align: center;
-  padding: 2.5rem 1.25rem;
-  font-size: 0.85rem;
-  color: var(--c-muted);
-  border-top: 1px solid var(--c-border);
-  margin-top: 1rem;
-  max-width: 960px;
-  margin-inline: auto;
 }
 
 /* Links. --c-accent-strong is contrast-tuned for both themes (AA against
@@ -568,30 +564,107 @@ a:focus-visible {
   }
 }
 
-#further-reading, #further-reading * { box-sizing: border-box; }
-#further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
+/* ------------------------------------------------------------------ *
+ * Exhibit strip: the numbered jump menu under the hero, one row of equal
+ * cells on a desktop and a two-column grid on a phone. --strip-line is the
+ * cell boundary, --c-control-border (3:1 against the page and the cells).
+ * Each cell draws its own top and left line; the list draws the right and
+ * bottom edge, so every cell keeps a 3:1 edge.
+ * ------------------------------------------------------------------ */
+
+.exhibit-strip { --strip-line: var(--c-control-border); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
   background: var(--c-surface);
   color: var(--c-text);
-  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
-#further-reading a { color: var(--c-text); text-decoration: underline; text-underline-offset: 0.12em; }
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--c-muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--c-accent) 8%, var(--c-surface)); color: var(--c-text); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--c-accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--c-accent); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ------------------------------------------------------------------ *
+ * The end of the page: Further reading, Related demos, the verse.
+ * ------------------------------------------------------------------ */
+
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; color: var(--c-accent-strong); }
+#further-reading > p { margin: 0 0 .85rem; color: var(--c-muted); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  color: var(--c-accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--c-accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--c-border); color: var(--c-muted); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}
 
 /* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
-/* Lined up with the hero's own content box, which starts 1.25rem from the left at every width. */
 #app > .challenge-callout {
   box-sizing: border-box;
-  width: calc(100% - 2.5rem);
-  max-width: calc(960px - 2.5rem);
-  margin: 0 1.25rem 0.5rem;
+  margin: 0 0 0.5rem;
   background-color: var(--c-surface);
 }
 .challenge-callout a { font-weight: 700; }
@@ -623,12 +696,13 @@ a:focus-visible {
   --student-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --student-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
   box-sizing: border-box;
-  width: calc(100% - 2.5rem);
-  max-width: calc(960px - 2.5rem);
-  margin: 0 auto 1.5rem;
+  margin: 0 0 1.5rem;
   scroll-margin-top: 5rem;
 }
 /* The worked solution is one block of code, not a row of inline snippets. */
 #challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
 /* Some code fonts draw ->, <= and == as one sign, which a beginner cannot type. */
 #challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+/* Chromium lays out a closed <details>'s content (content-visibility: hidden) without painting it, so the
+ * folded worked solution measured as text below the verse. While closed, its content takes no layout. */
+#challenge details:not([open]) > :not(summary) { display: none; }

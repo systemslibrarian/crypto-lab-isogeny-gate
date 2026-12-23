@@ -74,6 +74,17 @@ app.innerHTML = `
     <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
   </aside>
 
+  <nav class="exhibit-strip" aria-label="Exhibits">
+    <ol role="list">
+      <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> What is an isogeny?</a></li>
+      <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> The isogeny graph</a></li>
+      <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> CSIDH-style toy agreement</a></li>
+      <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> The gate: breaking it</a></li>
+      <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Lessons for post-quantum design</a></li>
+      <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</a></li>
+    </ol>
+  </nav>
+
   <main>
     <section id="primer" aria-labelledby="h-primer" class="primer">
       <h2 id="h-primer">What you're looking at</h2>
@@ -1767,3 +1778,38 @@ window.addEventListener('resize', () => {
   hideGloss();
 });
 
+/* ------------------------------------------------------------------ *
+ * Exhibit strip — the jump menu under the hero. The link of the exhibit
+ * being read is marked aria-current and underlined in the accent.
+ * ------------------------------------------------------------------ */
+
+function mountExhibitStrip() {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip a.exhibit-strip-item'));
+  const targets = links.map((link) => document.getElementById(link.hash.slice(1)));
+  let queued = false;
+  const markCurrent = () => {
+    queued = false;
+    // The exhibit that crosses a line a third of the way down the window is the one being read.
+    const line = window.innerHeight / 3;
+    let current = -1;
+    targets.forEach((target, i) => {
+      if (!target) return;
+      const box = target.getBoundingClientRect();
+      if (box.top <= line && box.bottom > line) current = i;
+    });
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(markCurrent);
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  markCurrent();
+}
+
+mountExhibitStrip();

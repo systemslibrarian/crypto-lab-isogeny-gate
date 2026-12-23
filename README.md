@@ -233,13 +233,6 @@ npm run test:challenge-mutations     # deliberate mistakes in the Challenge rule
 - `npm run test:challenge-mutations` applies the 43 deliberate mistakes in
   `scripts/challenge-mutations.mjs` one at a time; each must make its named test fail.
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -269,3 +262,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [LLL Break](https://systemslibrarian.github.io/crypto-lab-lll-break/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

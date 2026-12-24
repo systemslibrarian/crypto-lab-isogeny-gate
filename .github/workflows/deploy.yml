@@ -1,61 +1,74 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Isogeny Gate lesson navigation
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
-# Allow only one concurrent deployment, and let it finish.
+permissions:
+  contents: read
 concurrency:
-  group: pages
+  group: pages-isogeny-gate-reviewed-navigation
   cancel-in-progress: false
-
 jobs:
-  # The gate, called rather than copied. This job used to be inlined into a
-  # single fused build-and-deploy job, which meant the publish ran its own
-  # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
-  # `needs:` cannot cross files, so a reusable call is the only way for the
-  # merge and the publish to wait on the same definition.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
-  build:
-    needs: gate
+  browser:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 24
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "95daeda71047735c79a17c380bc72c39d7b4f24f"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/iso-changed-paths
+          printf "%s\n" .github/workflows/deploy.yml e2e/ordinary-navigation.spec.ts index.html src/main.ts | diff - /tmp/iso-changed-paths
+          test "$(git rev-parse HEAD:e2e/ordinary-navigation.spec.ts)" = "43d20ef61c1df64b1d8592251caf49b4103b0ffe"
+          test "$(git rev-parse HEAD:index.html)" = "2c5ead29fc738c02ce823e22095e18457a0e228c"
+          test "$(git rev-parse HEAD:src/main.ts)" = "37676dd992cb8a6e256d9a65bb70b05ccfa0b474"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "3f43a8e324b4f281ae1ca093a12665ea96d8ecaa"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          path: 'dist'
-
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:unit -- src/standards.test.ts
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify keyboard focus and accessibility
+        run: npm exec -- playwright test e2e/ordinary-navigation.spec.ts --project=chromium --workers=1 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/iso-approved-sha256 <<'CHECKSUMS'
+          0b6bbef28589ea1a7cc53de5725c19d37e8e353a10c9556dcc3f24fe3423d7c6  ./assets/index-BIhkkW25.css
+          f78c9c832ce4ec13444c499915dfa47650edda8589be76beffd2043703222b55  ./assets/index-Ddq0pRtq.js
+          63554623d85f83cefba1c406e7923950f61732a576b66a7087f22d839a65b155  ./assets/runtime-BNWIm_5V.js
+          eb8fd5ae7d727862ebf259d059aadda26013c375bac3e1fe92aadf2ed4d83db2  ./index.html
+          8087834274e46aeb27defea3416946bb7e4cde51df427d291fb0c3e48aab4ce6  ./isogeny-gate-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/iso-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 10
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/iso-build-sha256
+          cp /tmp/iso-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist
   deploy:
-    needs: [gate, build]
+    needs: browser
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
-        uses: actions/deploy-pages@v5

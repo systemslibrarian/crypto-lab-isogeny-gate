@@ -85,7 +85,7 @@ app.innerHTML = `
     </ol>
   </nav>
 
-  <main>
+  <main id="lesson-content" tabindex="-1">
     <section id="primer" aria-labelledby="h-primer" class="primer">
       <h2 id="h-primer">What you're looking at</h2>
       <p>
@@ -102,7 +102,7 @@ app.innerHTML = `
       </p>
     </section>
 
-    <section id="exhibit-1" aria-labelledby="h1-1">
+    <section id="exhibit-1" aria-labelledby="h1-1" tabindex="-1">
       <h2 id="h1-1">1 · What is an isogeny?</h2>
       <p>
         An isogeny <span class="m">φ: E → E′</span> is a nonconstant algebraic map between
@@ -144,7 +144,7 @@ app.innerHTML = `
       <div id="isogeny-output" class="output" aria-live="polite"></div>
     </section>
 
-    <section id="exhibit-2" aria-labelledby="h1-2">
+    <section id="exhibit-2" aria-labelledby="h1-2" tabindex="-1">
       <h2 id="h1-2">2 · The isogeny graph</h2>
       <p>
         Supersingular curves over <span class="m">GF(${PARAMS.p})</span> form a
@@ -239,7 +239,7 @@ app.innerHTML = `
       <div id="graph-model" class="output" aria-live="polite"></div>
     </section>
 
-    <section id="exhibit-3" aria-labelledby="h1-3">
+    <section id="exhibit-3" aria-labelledby="h1-3" tabindex="-1">
       <h2 id="h1-3">3 · CSIDH-style toy agreement</h2>
       <p>
         Alice and Bob each pick a secret vector of exponents and walk the graph
@@ -369,7 +369,7 @@ app.innerHTML = `
       <div id="attack-output" class="output output--alert" aria-live="polite"></div>
     </section>
 
-    <section id="exhibit-5" aria-labelledby="h1-5">
+    <section id="exhibit-5" aria-labelledby="h1-5" tabindex="-1">
       <h2 id="h1-5">5 · Lessons for post-quantum design</h2>
       <p>Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. SIDH failed on ordinary computers, so its failure gives us no date for Q-Day.</p>
       <ul class="lessons">

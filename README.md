@@ -226,7 +226,7 @@ npm run test:e2e                     # Playwright, against the production build
 npm run test:challenge-mutations     # deliberate mistakes in the Challenge rules must be caught
 ```
 
-- `npm test` runs 9 Python kit tests (`python/tests/test_kit.py`) and 132 Vitest
+- `npm test` runs 16 Python kit tests (`python/tests/test_kit.py`) and 132 Vitest
   tests in 7 files, 11 of them for the Challenge game (`src/challenge/alice-key.test.ts`).
 - `npm run build` also runs the 2 tests in `tests/publish-request.node.mjs`.
 - `npm run test:e2e` runs 50 Playwright tests in 6 files, 13 of them in

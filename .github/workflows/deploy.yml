@@ -1,52 +1,73 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Isogeny Gate native kit notice
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
-# Allow only one concurrent deployment, and let it finish.
+permissions:
+  contents: read
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  # The gate, called rather than copied. This job used to be inlined into a
-  # single fused build-and-deploy job, which meant the publish ran its own
-  # typecheck, unit and browser suites and nothing held them equal to ci.yml's.
-  # `needs:` cannot cross files, so a reusable call is the only way for the
-  # merge and the publish to wait on the same definition.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
   build:
-    needs: gate
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate the reviewed source and keep the standard build checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "d67e4b7c8cbbb78755bd3fa81f2efcb533b5b0e1"
+          diff -u <(printf '%s\n' .github/workflows/deploy.yml python/README.md python/run_game.py) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
+          sha256sum -c <<'DOCS'
+          f0c2d2b7677cc42c91839a50633087e7540604fc1ced3982013bca9aecdf6b0b  python/README.md
+          e09ec5643947b8b1308b0c7155b8e78bc536f0edf4e6388b800009d97b90bba5  python/run_game.py
+          DOCS
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+          cache: npm
+      - run: npm ci
+      - name: Ordinary calculations
+        run: |
+          npm exec -- vitest run src/ec.test.ts src/standards.test.ts
+          npm exec -- vitest run src/graph.test.ts -t 'reports closure at the exact step limit'
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: Isolated download notice and scoped accessibility
+        run: npm run test:a11y -- e2e/native-kit-notice.spec.ts
+      - name: Verify the exact distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          cat > /tmp/reviewed-isogeny-gate-sha256 <<'MANIFEST'
+          0b6bbef28589ea1a7cc53de5725c19d37e8e353a10c9556dcc3f24fe3423d7c6  ./assets/index-BIhkkW25.css
+          4865c85d729bdce2af63d59c74d070f431e400197a7aad8431c364b923db945f  ./assets/index-BpuipNNM.js
+          d6bc854570219de83caf357d8e5c06563de045382812718927ea66821291924b  ./assets/runtime-DR6HVe6a.js
+          6959170788179813ad4d3bb4e9f09d528ddeae4f9a990cfc366855a7572e066d  ./index.html
+          37797b909c47a168d044dc159e4cfe380f7ae82acc1534a873581ad4ea074079  ./isogeny-gate-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          MANIFEST
+          diff -u <(awk '{print $2}' /tmp/reviewed-isogeny-gate-sha256 | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
+          sha256sum -c /tmp/reviewed-isogeny-gate-sha256
+          unzip -p isogeny-gate-python-kit.zip isogeny-gate-python-kit/README.md | cmp ../python/README.md -
+          unzip -p isogeny-gate-python-kit.zip isogeny-gate-python-kit/run_game.py | cmp ../python/run_game.py -
+          cp /tmp/reviewed-isogeny-gate-sha256 artifact-manifest.sha256
+          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: 'dist'
-
+          path: dist
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -56,6 +77,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

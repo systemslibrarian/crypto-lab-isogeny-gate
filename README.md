@@ -168,6 +168,8 @@ The Challenge panel below the exhibits runs your own Python program in the page
 
 ## How to Run Locally
 
+You need Node.js 24 (24.15 or later) or Node.js 22 (22.22.2 or later). The interface tests do not start on Node 20.
+
 ```bash
 git clone https://github.com/systemslibrarian/crypto-lab-isogeny-gate
 cd crypto-lab-isogeny-gate
